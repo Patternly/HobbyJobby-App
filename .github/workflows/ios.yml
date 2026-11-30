@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Use the newest Xcode on the machine
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); echo "Using $X"; sudo xcode-select -s "$X"; xcodebuild -version
       - name: Generate the iOS project
         run: |
           echo "BUILD_NUMBER=$(( 100 + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
@@ -43,7 +46,7 @@ jobs:
           WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -nE "error:|BUILD FAILED" "$RUNNER_TEMP/build.log" | head -60; sed -n '/The following build commands failed/,+12p' "$RUNNER_TEMP/build.log"; exit 1; }
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 || { grep -nE -A8 "error:|BUILD FAILED" "$RUNNER_TEMP/build.log" | head -120; sed -n '/The following build commands failed/,+12p' "$RUNNER_TEMP/build.log"; exit 1; }
           tail -n 20 "$RUNNER_TEMP/build.log"
       - name: Archive and upload to App Store Connect
         if: ${{ inputs.upload }}
@@ -63,7 +66,7 @@ jobs:
           WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -nE "error:|ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -60; sed -n '/The following build commands failed/,+12p' "$RUNNER_TEMP/archive.log"; exit 1; }
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -nE -A8 "error:|ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -120; sed -n '/The following build commands failed/,+12p' "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -n 20 "$RUNNER_TEMP/archive.log"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
             -exportOptionsPlist ../build/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" | tail -n 40
