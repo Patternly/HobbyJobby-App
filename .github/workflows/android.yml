@@ -1,0 +1,77 @@
+# HobbyJobby (or Luca-S) shopping app for Android. Actions tab → "Android app" → Run workflow.
+# It builds the Play Store file (.aab) and attaches it to the run as "app-bundle".
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   ANDROID_KEY_PASSWORD   a long password you choose (needed from the very first run)
+#   ANDROID_KEYSTORE_B64   the upload key; the first run creates it, see README.md
+#   PLAY_SERVICE_ACCOUNT_JSON  optional, uploads straight to Play Console (internal testing)
+name: Android app
+on:
+  workflow_dispatch:
+    inputs:
+      brand:
+        description: Which shop
+        type: choice
+        options: [hobbyjobby, luca-s]
+        default: hobbyjobby
+      upload:
+        description: Upload to Google Play (internal testing; needs PLAY_SERVICE_ACCOUNT_JSON)
+        type: boolean
+        default: false
+concurrency:
+  group: android-${{ inputs.brand }}
+  cancel-in-progress: true
+env:
+  EXPO_PUBLIC_BRAND: ${{ inputs.brand }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - name: Upload key
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY_PASS" ]; then echo "Missing repository secret ANDROID_KEY_PASSWORD (see README.md)"; exit 1; fi
+          KS="$RUNNER_TEMP/upload.p12"
+          if [ -n "$KEY_B64" ]; then
+            printf '%s' "$KEY_B64" | base64 -d > "$KS"
+          else
+            # First run only: make the upload key, protected by ANDROID_KEY_PASSWORD.
+            keytool -genkeypair -v -storetype PKCS12 -keystore "$KS" -alias upload -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=${{ inputs.brand }} app upload key"
+            mkdir -p "$RUNNER_TEMP/newkey"; base64 -w0 "$KS" > "$RUNNER_TEMP/newkey/ANDROID_KEYSTORE_B64.txt"
+            echo "NEW_KEY=1" >> "$GITHUB_ENV"
+          fi
+          echo "KS=$KS" >> "$GITHUB_ENV"
+      - name: New upload key (copy into the ANDROID_KEYSTORE_B64 secret)
+        if: ${{ env.NEW_KEY == '1' }}
+        uses: actions/upload-artifact@v4
+        with: { name: new-upload-key, path: '${{ runner.temp }}/newkey/', retention-days: 3 }
+      - name: Build the Play Store file
+        env:
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export BUILD_NUMBER=$(( 100 + ${{ github.run_number }} ))
+          CI=1 npx expo prebuild -p android --clean
+          cd android
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KS" -Pandroid.injected.signing.store.password="$KEY_PASS" \
+            -Pandroid.injected.signing.key.alias=upload -Pandroid.injected.signing.key.password="$KEY_PASS"
+      - uses: actions/upload-artifact@v4
+        with: { name: app-bundle, path: android/app/build/outputs/bundle/release/app-release.aab, retention-days: 30 }
+      - name: Upload to Google Play (internal testing)
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ inputs.brand == 'luca-s' && 'com.lucas.shop' || 'com.hobbyjobby.shop' }}
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft

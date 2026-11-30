@@ -29,3 +29,14 @@ One-time setup, done by the account holder:
 3. Never paste these into chat.
 
 Apple team 466D5X6AYU. Bundle IDs: `com.lucas.shop` (Luca-S), `com.hobbyjobby.shop` (HobbyJobby). Build numbers are 100 + the workflow run number.
+
+## Android build (Google Play)
+
+GitHub → Actions → **Android app** → Run workflow (choose the shop). It builds the Play Store file (`.aab`) and attaches it to the run as **app-bundle**. Package names: `com.hobbyjobby.shop` (HobbyJobby), `com.lucas.shop` (Luca-S).
+
+One-time setup, done by the account holder:
+
+1. This repository → Settings → Secrets and variables → Actions → New repository secret `ANDROID_KEY_PASSWORD`: a long password you make up and keep safe (password manager). Never paste it into chat.
+2. Run the workflow once. Because there is no key yet, it creates the upload key (locked with that password) and attaches it to the run as **new-upload-key** for 3 days. Download it, open `ANDROID_KEYSTORE_B64.txt`, and paste the whole text into a new repository secret `ANDROID_KEYSTORE_B64`. Keep the downloaded file in your password manager too.
+3. Download **app-bundle** from the same run and upload it by hand in Play Console → the app → Testing → Internal testing → Create new release (Google requires the first upload by hand; accept Play App Signing).
+4. Optional, for automatic uploads afterwards: Play Console → Users and permissions → invite a Google Cloud service account with release rights, and save its JSON key as secret `PLAY_SERVICE_ACCOUNT_JSON`. Then tick "Upload to Google Play" when running the workflow.
