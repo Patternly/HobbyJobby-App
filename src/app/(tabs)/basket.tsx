@@ -1,0 +1,55 @@
+import { showTitle } from '../../brands';
+import * as WebBrowser from 'expo-web-browser';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Btn, FreeBar, Qty, T, shadow } from '../../components/ui';
+import { useCart } from '../../shopify/cart';
+import { money } from '../../shopify/client';
+import { useTheme } from '../../theme/theme';
+
+/** Basket = the Shopify cart. Checkout opens Shopify's own checkout (payments, discounts, shipping as on the website). */
+export default function Basket() {
+  const { c } = useTheme();
+  const { cart, setQty, busy, error } = useCart();
+  const top = useSafeAreaInsets().top;
+  const lines = cart?.lines.nodes ?? [];
+  const sub = Number(cart?.cost.subtotalAmount.amount ?? 0);
+  return (
+    <View style={{ flex: 1, backgroundColor: c.page }}>
+      <ScrollView contentContainerStyle={{ paddingTop: top + 12, paddingHorizontal: 18, paddingBottom: 230, gap: 10 }}>
+        <T display size={44}>Basket</T>
+        <T bold soft>{cart?.totalQuantity ?? 0} {cart?.totalQuantity === 1 ? 'item' : 'items'}</T>
+        {lines.length === 0 ? (
+          <View style={{ alignItems: 'center', paddingVertical: 50, gap: 10 }}>
+            <T display size={28}>Your basket is empty</T>
+            <Btn label="Start shopping" onPress={() => router.navigate('/shop')} />
+          </View>
+        ) : <>
+          <FreeBar subtotal={sub} />
+          {lines.map((l) => (
+            <View key={l.id} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: c.card, borderRadius: 20, padding: 10, ...shadow(c) }}>
+              {l.merchandise.image ? <Image source={l.merchandise.image.url} style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: '#fff' }} contentFit="contain" /> : <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: c.tint }} />}
+              <View style={{ flex: 1 }}>
+                <T heavy size={15} numberOfLines={2}>{showTitle(l.merchandise.product)}</T>
+                {l.merchandise.title !== 'Default Title' && <T bold soft size={12.5}>{l.merchandise.title}</T>}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                  <Qty small value={l.quantity} onChange={(n) => setQty(l.id, n)} />
+                  <T display size={17}>{money(l.cost.totalAmount.amount)}</T>
+                </View>
+              </View>
+            </View>
+          ))}
+          {error ? <T color={c.sale} heavy>{error}</T> : null}
+        </>}
+      </ScrollView>
+      {lines.length > 0 && cart && (
+        <View style={{ position: 'absolute', left: 16, right: 16, bottom: 104, backgroundColor: c.bar, borderWidth: 1, borderColor: c.line, borderRadius: 26, padding: 12, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow(c) }}>
+          <View style={{ flex: 1 }}><T heavy soft size={12}>Subtotal</T><T display size={22}>{money(sub)}</T></View>
+          <Btn label="Checkout" icon="right" busy={busy} onPress={() => WebBrowser.openBrowserAsync(cart.checkoutUrl)} />
+        </View>
+      )}
+    </View>
+  );
+}

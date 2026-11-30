@@ -1,0 +1,69 @@
+# HobbyJobby (or Luca-S) shopping app for iPhone. Runs on GitHub's Mac machines, so no Mac is needed.
+# Actions tab → "iOS app" → Run workflow. It builds the app, signs it with the App Store Connect API key
+# and uploads it to App Store Connect (TestFlight first, then it can be submitted for review).
+# Repository secrets (Settings → Secrets and variables → Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+name: iOS app
+on:
+  workflow_dispatch:
+    inputs:
+      brand:
+        description: Which shop
+        type: choice
+        options: [hobbyjobby, luca-s]
+        default: hobbyjobby
+      upload:
+        description: Upload to App Store Connect
+        type: boolean
+        default: true
+concurrency:
+  group: ios-${{ inputs.brand }}
+  cancel-in-progress: true
+env:
+  APPLE_TEAM_ID: 466D5X6AYU
+  EXPO_PUBLIC_BRAND: ${{ inputs.brand }}
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Generate the iOS project
+        run: |
+          echo "BUILD_NUMBER=$(( 100 + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
+          export BUILD_NUMBER=$(( 100 + ${{ github.run_number }} ))
+          CI=1 npx expo prebuild -p ios --clean
+      - name: Compile check (simulator, unsigned)
+        if: ${{ !inputs.upload }}
+        working-directory: ios
+        run: |
+          set -o pipefail
+          WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+      - name: Archive and upload to App Store Connect
+        if: ${{ inputs.upload }}
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "Missing repository secret $v (see README.md)"; exit 1; fi
+          done
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -n 80
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportOptionsPlist ../build/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" | tail -n 40
+          rm -f "$KEY"
+          echo "Uploaded build $BUILD_NUMBER. It shows in App Store Connect → TestFlight after Apple finishes processing (5 to 15 minutes)."

@@ -1,0 +1,855 @@
+{
+ "note": "Snapshot of Shopify menu main-menu (luca-s.com) read 29 Nov 2026 via the hub. Used only until the live menu loads.",
+ "items": [
+  {
+   "title": "Black Friday",
+   "url": "/collections/black-friday",
+   "items": [
+    {
+     "title": "Black Friday Outlet",
+     "url": "/collections/outlet-1",
+     "items": [],
+     "id": "s0.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Black Friday 10% off",
+     "url": "/collections/black-friday-10",
+     "items": [],
+     "id": "s0.1",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Black Friday 15% off",
+     "url": "/collections/black-friday-15",
+     "items": [],
+     "id": "s0.2",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Black Friday 20% off",
+     "url": "/collections/black-friday-20",
+     "items": [],
+     "id": "s0.3",
+     "type": "COLLECTION"
+    }
+   ],
+   "id": "s0",
+   "type": "COLLECTION"
+  },
+  {
+   "title": "News",
+   "url": "/collections/new-arrivals-1",
+   "items": [],
+   "id": "s1",
+   "type": "COLLECTION"
+  },
+  {
+   "title": "SALE",
+   "url": "/collections/sale",
+   "items": [],
+   "id": "s2",
+   "type": "COLLECTION"
+  },
+  {
+   "title": "Cross Stitch Kits",
+   "url": "/",
+   "items": [
+    {
+     "title": "Shop All",
+     "url": "/collections/cross-stitch-kits-1",
+     "items": [],
+     "id": "s3.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Collections",
+     "url": "#",
+     "items": [
+      {
+       "title": "Gold",
+       "url": "/collections/a-gold-collection",
+       "items": [],
+       "id": "s3.1.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Large & Complex",
+       "url": "/collections/complex",
+       "items": [],
+       "id": "s3.1.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Kits with Hoop",
+       "url": "/collections/hoop-kits",
+       "items": [],
+       "id": "s3.1.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Beginner",
+       "url": "/collections/beginner",
+       "items": [],
+       "id": "s3.1.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Anchor & Maia",
+       "url": "/collections/anchor-maia",
+       "items": [],
+       "id": "s3.1.4",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "DMC Kits",
+       "url": "/collections/dmc-cross-stitch-kits",
+       "items": [],
+       "id": "s3.1.5",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "HobbyJobby",
+       "url": "/collections/hobbyjobby",
+       "items": [],
+       "id": "s3.1.6",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "High Count Kits",
+       "url": "/collections/x-beginner-collection",
+       "items": [],
+       "id": "s3.1.7",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s3.1",
+     "type": "HTTP"
+    },
+    {
+     "title": "Themes",
+     "url": "#",
+     "items": [
+      {
+       "title": "Flowers",
+       "url": "/collections/flowers-cross-stitch-kits",
+       "items": [],
+       "id": "s3.2.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Animals - Birds",
+       "url": "/collections/animals-cross-stitch-kits",
+       "items": [],
+       "id": "s3.2.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Baby/Kids",
+       "url": "/collections/baby-childhood-cross-stitch",
+       "items": [],
+       "id": "s3.2.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Cities",
+       "url": "/collections/cities-cross-stitch-kits-1",
+       "items": [],
+       "id": "s3.2.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Christmas",
+       "url": "/collections/christmas",
+       "items": [],
+       "id": "s3.2.4",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Interiors",
+       "url": "/collections/interiors-cross-stitch",
+       "items": [],
+       "id": "s3.2.5",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Landscapes and Houses",
+       "url": "/collections/landscapes-nature-cross-stitch",
+       "items": [],
+       "id": "s3.2.6",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Still Life",
+       "url": "/collections/still-life-cross-stitch-kits-1",
+       "items": [],
+       "id": "s3.2.7",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Romantics",
+       "url": "/collections/romantics-cross-stitch-kits-1",
+       "items": [],
+       "id": "s3.2.8",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Religious & Spiritual",
+       "url": "/collections/religious-spiritual",
+       "items": [],
+       "id": "s3.2.9",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Various",
+       "url": "/collections/various-cross-stitch",
+       "items": [],
+       "id": "s3.2.10",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Winter",
+       "url": "/collections/winter",
+       "items": [],
+       "id": "s3.2.11",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Spring",
+       "url": "/collections/spring",
+       "items": [],
+       "id": "s3.2.12",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Summer",
+       "url": "/collections/summer",
+       "items": [],
+       "id": "s3.2.13",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Autumn",
+       "url": "/collections/autumn",
+       "items": [],
+       "id": "s3.2.14",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s3.2",
+     "type": "HTTP"
+    },
+    {
+     "title": "Patterns",
+     "url": "/collections/cross-stitch-patterns",
+     "items": [],
+     "id": "s3.3",
+     "type": "COLLECTION"
+    }
+   ],
+   "id": "s3",
+   "type": "FRONTPAGE"
+  },
+  {
+   "title": "More Kits",
+   "url": "/",
+   "items": [
+    {
+     "title": "Petit Point Kits",
+     "url": "/collections/petit-point-kits-1",
+     "items": [
+      {
+       "title": "Animals & Birds",
+       "url": "/collections/animals-petit-point-kit",
+       "items": [],
+       "id": "s4.0.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Flowers",
+       "url": "/collections/flowers-petit-point-kits",
+       "items": [],
+       "id": "s4.0.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Landscapes & Nature",
+       "url": "/collections/landscapes-nature-petit-point",
+       "items": [],
+       "id": "s4.0.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Still Life",
+       "url": "/collections/still-life-petit-point-kit",
+       "items": [],
+       "id": "s4.0.3",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s4.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Alphabet and Numbers",
+     "url": "/collections/alphabet-and-numbers",
+     "items": [],
+     "id": "s4.1",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Toy Kits",
+     "url": "/collections/toy-kits-1",
+     "items": [],
+     "id": "s4.2",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Beginner Box",
+     "url": "/collections/beginner-box",
+     "items": [],
+     "id": "s4.3",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Kids Kits",
+     "url": "/collections/for-kids",
+     "items": [],
+     "id": "s4.4",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Christmas Stocking",
+     "url": "/collections/christmas-stocking",
+     "items": [],
+     "id": "s4.5",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Table Topper Kits",
+     "url": "/collections/table-topper-kits-1",
+     "items": [],
+     "id": "s4.6",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Pillow Kits",
+     "url": "/collections/cushion-kits",
+     "items": [],
+     "id": "s4.7",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Postcard Kits",
+     "url": "/collections/postcard-kits-1",
+     "items": [],
+     "id": "s4.8",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Various Kits",
+     "url": "/collections/various-kits-1",
+     "items": [],
+     "id": "s4.9",
+     "type": "COLLECTION"
+    }
+   ],
+   "id": "s4",
+   "type": "FRONTPAGE"
+  },
+  {
+   "title": "Threads & Yarn",
+   "url": "#",
+   "items": [
+    {
+     "title": "Stranded Cotton",
+     "url": "/collections/embroidery-floss",
+     "items": [
+      {
+       "title": "Luca-S Stranded Cotton",
+       "url": "/collections/luca-s-stranded-cotton",
+       "items": [],
+       "id": "s5.0.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Anchor Stranded Cotton",
+       "url": "/collections/anchor-stranded-cotton",
+       "items": [],
+       "id": "s5.0.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "DMC Stranded Cotton",
+       "url": "/collections/dmc-stranded-cotton",
+       "items": [],
+       "id": "s5.0.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "DMC Thread Color Variations",
+       "url": "/products/dmc-thread-color-variations",
+       "items": [],
+       "id": "s5.0.3",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Mouliné Coloris",
+       "url": "/products/dmc-mouline-coloris",
+       "items": [],
+       "id": "s5.0.4",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Mouline Organizer Boxes",
+       "url": "/collections/mouline-organizer-boxes",
+       "items": [],
+       "id": "s5.0.5",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s5.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Other Threads",
+     "url": "#",
+     "items": [
+      {
+       "title": "Luca-S Metallic Range",
+       "url": "/products/stranded-cotton-metalic",
+       "items": [],
+       "id": "s5.1.0",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Anchor Linen",
+       "url": "/products/anchor-linen",
+       "items": [],
+       "id": "s5.1.1",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Anchor Neon",
+       "url": "/products/anchor-stranded-embroidery-thread-neon",
+       "items": [],
+       "id": "s5.1.2",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Anchor Lame - Metallic",
+       "url": "/products/anchor-lame-00300",
+       "items": [],
+       "id": "s5.1.3",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Satin",
+       "url": "/products/mouline-dmc-satin",
+       "items": [],
+       "id": "s5.1.4",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Etoile",
+       "url": "/products/mouline-dmc-etoile",
+       "items": [],
+       "id": "s5.1.5",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Diamant",
+       "url": "/products/dmc-diamant",
+       "items": [],
+       "id": "s5.1.6",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Light Effect",
+       "url": "/products/mouline-dmc-metalic",
+       "items": [],
+       "id": "s5.1.7",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "DMC Eco Vita",
+       "url": "/products/eco-vita-naturally-dyed-organic-wool-thread",
+       "items": [],
+       "id": "s5.1.8",
+       "type": "PRODUCT"
+      }
+     ],
+     "id": "s5.1",
+     "type": "HTTP"
+    },
+    {
+     "title": "Our Yarns",
+     "url": "/collections/yarn",
+     "items": [
+      {
+       "title": "Alpakita",
+       "url": "/products/luca-s-alpakita",
+       "items": [],
+       "id": "s5.2.0",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Alpaca Dream",
+       "url": "/products/luca-s-alpaca-dream",
+       "items": [],
+       "id": "s5.2.1",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "ALPINO",
+       "url": "/products/luca-s-alpino",
+       "items": [],
+       "id": "s5.2.2",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Brushed Alpaca",
+       "url": "/products/luca-s-brushed-alpaca",
+       "items": [],
+       "id": "s5.2.3",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Celestial",
+       "url": "/products/luca-s-celestial",
+       "items": [],
+       "id": "s5.2.4",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Cloud",
+       "url": "/products/luca-s-air",
+       "items": [],
+       "id": "s5.2.5",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "ECLIPSE",
+       "url": "/products/luca-s-eclipse-1",
+       "items": [],
+       "id": "s5.2.6",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Soft Kid-Silk",
+       "url": "/products/luca-s-soft-kid-silk-1",
+       "items": [],
+       "id": "s5.2.7",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Super-Soft Merino",
+       "url": "/products/luca-s-super-soft-merino",
+       "items": [],
+       "id": "s5.2.8",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "MERAKI",
+       "url": "/products/luca-s-meraki",
+       "items": [],
+       "id": "s5.2.9",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Palermo",
+       "url": "/products/luca-s-palermo",
+       "items": [],
+       "id": "s5.2.10",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Premium Merino",
+       "url": "/products/luca-s-premium-merino",
+       "items": [],
+       "id": "s5.2.11",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "WoolenWalk",
+       "url": "/products/luca-s-woolenwalk-merino",
+       "items": [],
+       "id": "s5.2.12",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Knitting Patterns",
+       "url": "/collections/knitting-patterns",
+       "items": [],
+       "id": "s5.2.13",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s5.2",
+     "type": "COLLECTION"
+    }
+   ],
+   "id": "s5",
+   "type": "HTTP"
+  },
+  {
+   "title": "Supplies",
+   "url": "/collections/supplies",
+   "items": [
+    {
+     "title": "Fabric",
+     "url": "/collections/fabric-canvas",
+     "items": [
+      {
+       "title": "Aida Fabric",
+       "url": "/collections/aida-fabric",
+       "items": [],
+       "id": "s6.0.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Linen Fabrics",
+       "url": "/collections/linen-fabrics",
+       "items": [],
+       "id": "s6.0.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Plastic Canvas",
+       "url": "/products/14-count-plastic-canvas-needlework-plastic-canvas-embroidery-plastic-fabric-size-21-x-28cm-8-26-x-11-in",
+       "items": [],
+       "id": "s6.0.2",
+       "type": "PRODUCT"
+      },
+      {
+       "title": "Evenweave Fabric",
+       "url": "/collections/evenweave-fabric",
+       "items": [],
+       "id": "s6.0.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Zweigart",
+       "url": "/collections/zweigart",
+       "items": [],
+       "id": "s6.0.4",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s6.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Hoops",
+     "url": "/collections/a-embroidery-hoops",
+     "items": [
+      {
+       "title": "Wooden Hoops",
+       "url": "/collections/wooden-hoops",
+       "items": [],
+       "id": "s6.1.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Plastic Hoops",
+       "url": "/collections/plastic-hoops",
+       "items": [],
+       "id": "s6.1.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Oval Hoops",
+       "url": "/collections/oval-hoops",
+       "items": [],
+       "id": "s6.1.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Round Hoops",
+       "url": "/collections/round-hoops",
+       "items": [],
+       "id": "s6.1.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Square Hoops",
+       "url": "/collections/square-hoops",
+       "items": [],
+       "id": "s6.1.4",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s6.1",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Embroidery Stands & Frames",
+     "url": "/collections/stands-and-frames",
+     "items": [
+      {
+       "title": "Embroidery Frames and Stands",
+       "url": "/collections/embroidery-frames",
+       "items": [],
+       "id": "s6.2.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Bed/Couch-Type Stands",
+       "url": "/collections/bed-couch-type-stands",
+       "items": [],
+       "id": "s6.2.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Table-Type Stands",
+       "url": "/collections/table-type",
+       "items": [],
+       "id": "s6.2.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Floor-Type Stands",
+       "url": "/collections/floor-type-stands",
+       "items": [],
+       "id": "s6.2.3",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s6.2",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Other Supplies",
+     "url": "#",
+     "items": [
+      {
+       "title": "Needles",
+       "url": "/collections/needles-1",
+       "items": [],
+       "id": "s6.3.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Needle Cases",
+       "url": "/collections/needle-cases",
+       "items": [],
+       "id": "s6.3.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Scissors",
+       "url": "/collections/scissors",
+       "items": [],
+       "id": "s6.3.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Needle Minders",
+       "url": "/collections/needle-minders",
+       "items": [],
+       "id": "s6.3.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Scissor Cases",
+       "url": "/collections/scissor-cases",
+       "items": [],
+       "id": "s6.3.4",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "View All",
+       "url": "/collections/supplies",
+       "items": [],
+       "id": "s6.3.5",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s6.3",
+     "type": "HTTP"
+    },
+    {
+     "title": "Storage & Organizers",
+     "url": "#",
+     "items": [
+      {
+       "title": "Floss Bobbins",
+       "url": "/collections/floss-bobbins",
+       "items": [],
+       "id": "s6.4.0",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Floss Organizer",
+       "url": "/collections/floss-organizer",
+       "items": [],
+       "id": "s6.4.1",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Mouline Organizer Boxes",
+       "url": "/collections/mouline-organizer-boxes",
+       "items": [],
+       "id": "s6.4.2",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Box Storage",
+       "url": "/collections/box-storage",
+       "items": [],
+       "id": "s6.4.3",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Pin Cushions",
+       "url": "/collections/pin-cushions",
+       "items": [],
+       "id": "s6.4.4",
+       "type": "COLLECTION"
+      },
+      {
+       "title": "Bead Organizers",
+       "url": "/collections/bead-organizers",
+       "items": [],
+       "id": "s6.4.5",
+       "type": "COLLECTION"
+      }
+     ],
+     "id": "s6.4",
+     "type": "HTTP"
+    }
+   ],
+   "id": "s6",
+   "type": "COLLECTION"
+  },
+  {
+   "title": "Outlet & Offers",
+   "url": "#",
+   "items": [
+    {
+     "title": "Outlet",
+     "url": "/collections/outlet-1",
+     "items": [],
+     "id": "s7.0",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Best Sellers",
+     "url": "/collections/best-sellers-1",
+     "items": [],
+     "id": "s7.1",
+     "type": "COLLECTION"
+    },
+    {
+     "title": "Gift Card",
+     "url": "/products/luca-s-gift-card",
+     "items": [],
+     "id": "s7.2",
+     "type": "PRODUCT"
+    }
+   ],
+   "id": "s7",
+   "type": "HTTP"
+  }
+ ]
+}
