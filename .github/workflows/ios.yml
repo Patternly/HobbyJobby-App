@@ -11,6 +11,11 @@ on:
         type: choice
         options: [hobbyjobby, luca-s]
         default: hobbyjobby
+      mac:
+        description: GitHub Mac to use (pick another if a run waits too long)
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel]
+        default: macos-15
       upload:
         description: Upload to App Store Connect
         type: boolean
@@ -23,7 +28,7 @@ env:
   EXPO_PUBLIC_BRAND: ${{ inputs.brand }}
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
