@@ -1,0 +1,25 @@
+// Runs the app's Storefront queries against the live shop (tokenless unless STOREFRONT_TOKEN is set) and prints what fails.
+import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../src/shopify/queries.ts', import.meta.url), 'utf8');
+const consts = {}; const re = /(?:export )?const (\w+) = `([\s\S]*?)`;/g; let m;
+while ((m = re.exec(src))) consts[m[1]] = m[2];
+const fill = (s) => s.replace(/\$\{(\w+)\}/g, (_, k) => consts[k] ?? '');
+const domain = process.env.SHOP ?? 'hobbyjobby.co.uk';
+const url = `https://${domain}/api/2025-10/graphql.json`;
+async function run(name, vars) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (process.env.STOREFRONT_TOKEN) headers['X-Shopify-Storefront-Access-Token'] = process.env.STOREFRONT_TOKEN;
+  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ query: fill(consts[name]), variables: vars }) });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = null; }
+  console.log(`\n== ${name} → HTTP ${r.status}`);
+  if (!j) return console.log(t.slice(0, 400));
+  if (j.errors) console.log('ERRORS:', JSON.stringify(j.errors).slice(0, 1200));
+  console.log('data:', JSON.stringify(j.data).slice(0, 600));
+  return j.data;
+}
+const col = await run('COLLECTION', { handle: 'needlecrafts-kits', first: 4 });
+const h = col?.collection?.products?.nodes?.[0]?.handle ?? 'dmc-stranded-cotton';
+await run('PRODUCT', { handle: h });
+await run('MENU', { handle: 'main-menu-2' });
+await run('SEARCH', { q: 'DMC 310', first: 4 });
+await run('CART_CREATE', { lines: [] });

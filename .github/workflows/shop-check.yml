@@ -1,0 +1,12 @@
+# Checks the app's Shopify queries against the live shop. Actions → "Shop check" → Run workflow.
+name: Shop check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/shop-check.mjs
+        env: { STOREFRONT_TOKEN: '${{ secrets.HOBBYJOBBY_STOREFRONT_TOKEN }}' }
