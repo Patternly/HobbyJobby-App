@@ -5,7 +5,7 @@ const { existsSync } = require('fs') as { existsSync: (p: string) => boolean };
 // One codebase, one app per shop. Build with EXPO_PUBLIC_BRAND=hobbyjobby or EXPO_PUBLIC_BRAND=luca-s.
 const BRAND = process.env.EXPO_PUBLIC_BRAND ?? 'hobbyjobby';
 const APPS: Record<string, { name: string; slug: string; id: string; bg: string; darkBg?: string }> = {
-  hobbyjobby: { name: 'HobbyJobby', slug: 'hobbyjobby', id: 'com.hobbyjobby.shop', bg: '#FFF8EA', darkBg: '#F2B807' },
+  hobbyjobby: { name: 'HobbyJobby', slug: 'hobbyjobby', id: 'com.hobbyjobby.shop', bg: '#FFF8EA', darkBg: '#2B2118' },
   'luca-s': { name: 'Luca-S', slug: 'luca-s', id: 'com.lucas.shop', bg: '#fbf8f3' },
 };
 const a = APPS[BRAND] ?? APPS.hobbyjobby;
