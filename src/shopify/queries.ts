@@ -38,7 +38,10 @@ query CollectionImages($q: String!) {
 export const PRODUCT = `
 query Product($handle: String!) {
   product(handle: $handle) {
-    ${CARD}
+    id handle title vendor productType tags availableForSale
+    featuredImage { url altText width height }
+    priceRange { minVariantPrice { amount currencyCode } }
+    compareAtPriceRange { maxVariantPrice { amount currencyCode } }
     description descriptionHtml
     options { name optionValues { name swatch { color } } }
     images(first: 20) { nodes { url altText width height } }

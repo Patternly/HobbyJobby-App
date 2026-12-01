@@ -14,7 +14,7 @@ async function run(name, vars) {
   console.log(`\n== ${name} → HTTP ${r.status}`);
   if (!j) return console.log(t.slice(0, 400));
   if (j.errors) console.log('ERRORS:', JSON.stringify(j.errors).slice(0, 1200));
-  console.log('data:', JSON.stringify(j.data).slice(0, 600));
+  console.log('data:', String(JSON.stringify(j.data)).slice(0, 600));
   return j.data;
 }
 const col = await run('COLLECTION', { handle: 'needlecrafts-kits', first: 4 });
