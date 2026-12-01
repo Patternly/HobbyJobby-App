@@ -1,3 +1,5 @@
+import { brand } from '../brands';
+
 const CARD = `
   id handle title vendor productType tags availableForSale
   featuredImage { url altText width height }
@@ -35,6 +37,19 @@ query CollectionImages($q: String!) {
   collections(first: 10, query: $q) { nodes { handle title image { url altText } } }
 }`;
 
+// Metafields need the shop's Storefront token (tokenless access is refused), so the thread
+// swatch group is only asked for when a token is set; shades then fall back to the theme section.
+const SWATCH_GROUP = brand.storefrontToken ? `
+    swatchGroup: metafield(namespace: "hub", key: "swatch_group") {
+      reference { ... on Metaobject {
+        fields { key references(first: 250) { nodes { ... on Product {
+          handle title availableForSale featuredImage { url }
+          variants(first: 50) { nodes { id sku title availableForSale price { amount } image { url } } }
+        } } } }
+      } }
+    }
+` : '';
+
 export const PRODUCT = `
 query Product($handle: String!) {
   product(handle: $handle) {
@@ -51,14 +66,7 @@ query Product($handle: String!) {
       image { url altText }
       selectedOptions { name value }
     } }
-    swatchGroup: metafield(namespace: "hub", key: "swatch_group") {
-      reference { ... on Metaobject {
-        fields { key references(first: 250) { nodes { ... on Product {
-          handle title availableForSale featuredImage { url }
-          variants(first: 50) { nodes { id sku title availableForSale price { amount } image { url } } }
-        } } } }
-      } }
-    }
+    ${SWATCH_GROUP}
   }
 }`;
 

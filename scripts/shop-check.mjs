@@ -23,3 +23,11 @@ await run('PRODUCT', { handle: h });
 await run('MENU', { handle: 'main-menu-2' });
 await run('SEARCH', { q: 'DMC 310', first: 4 });
 await run('CART_CREATE', { lines: [] });
+const s = await run('SEARCH', { q: 'DMC stranded cotton', first: 2 });
+const th = s?.search?.nodes?.[0]?.handle;
+if (th) {
+  const p = await run('PRODUCT', { handle: th });
+  const r = await fetch(`https://${domain}/products/${th}?section_id=hj-shades`);
+  const html = await r.text();
+  console.log(`\n== theme shades for ${th} → HTTP ${r.status}, ${(html.match(/class="hj-shade/g) || []).length} shade tiles`);
+}
