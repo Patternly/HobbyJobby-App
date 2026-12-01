@@ -31,6 +31,7 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
   const [range, setRange] = useState('All');
   const [size, setSize] = useState<'S' | 'M' | 'L'>('M');
   const [paste, setPaste] = useState<string | null>(null);
+  const [showPicked, setShowPicked] = useState(false);
 
   useEffect(() => {
     let on = true;
@@ -138,20 +139,20 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
     />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.bar, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, gap: 8 }}>
         {picked.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
-            {picked.map(([id, n]) => {
-              const s = byId.get(id);
-              return (
-                <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 99, padding: 4, ...shadow(c) }}>
-                  {s?.tiny || s?.image ? <Image source={s.tiny ?? sized(s.image, 28)} style={{ width: 28, height: 28, borderRadius: 14 }} cachePolicy="memory-disk" /> : null}
-                  <T heavy size={13} style={{ minWidth: 30 }}>{s ? shadeNumber(s.label) : ''}</T>
-                  <Pressable accessibilityLabel="One less" onPress={() => bump(id, -1)} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="minus" size={14} color={c.ink} stroke={2.6} /></Pressable>
-                  <T heavy size={13}>{n}</T>
-                  <Pressable accessibilityLabel="One more" onPress={() => bump(id, 1)} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={14} color={c.ink} stroke={2.6} /></Pressable>
-                </View>
-              );
-            })}
-          </ScrollView>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Show the ${picked.length} picked colours`} onPress={() => setShowPicked(true)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 99, padding: 5, paddingRight: 14, ...shadow(c) }}>
+            <View style={{ flexDirection: 'row' }}>
+              {picked.slice(0, 7).map(([id], i) => {
+                const s = byId.get(id);
+                const src = s?.tiny ?? sized(s?.image, 30);
+                return <View key={id} style={{ width: 30, height: 30, borderRadius: 15, marginLeft: i ? -9 : 0, borderWidth: 2, borderColor: c.card, backgroundColor: c.tint, overflow: 'hidden' }}>
+                  {src ? <Image source={src} style={{ width: '100%', height: '100%' }} cachePolicy="memory-disk" /> : null}
+                </View>;
+              })}
+            </View>
+            <T heavy size={14} style={{ flex: 1 }} numberOfLines={1}>{picked.length > 7 ? `+${picked.length - 7} more · ` : ''}See picked colours</T>
+            <View style={{ transform: [{ rotate: '-90deg' }] }}><Icon name="right" size={18} color={c.ink} stroke={2.6} /></View>
+          </Pressable>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: bottom }}>
           <View style={{ flex: 1 }}>
@@ -161,6 +162,32 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
           <Btn label="Add to basket" disabled={!picked.length} busy={cart.busy} onPress={addAll} />
         </View>
       </View>
+
+      <Sheet open={showPicked && picked.length > 0} onClose={() => setShowPicked(false)}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <T display size={26} style={{ flex: 1 }}>Picked colours</T>
+          <Pressable accessibilityRole="button" onPress={() => { setSel({}); setShowPicked(false); }} hitSlop={8}><T heavy style={{ textDecorationLine: 'underline' }}>Clear all</T></Pressable>
+        </View>
+        <T bold soft style={{ marginTop: 4, marginBottom: 8 }}>{picked.length} colours · {skeins} skeins · {money(total)}</T>
+        {picked.map(([id, n]) => {
+          const s = byId.get(id);
+          const src = s?.tiny ?? sized(s?.image, 44);
+          return (
+            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: c.line }}>
+              <View style={{ width: 44, height: 44, borderRadius: 12, overflow: 'hidden', backgroundColor: c.tint }}>{src ? <Image source={src} style={{ width: '100%', height: '100%' }} cachePolicy="memory-disk" /> : null}</View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T heavy size={15}>{s ? shadeNumber(s.label) : ''}</T>
+                <T bold soft size={12.5} numberOfLines={1}>{s ? `${s.name} · ${money(s.price * n)}` : ''}</T>
+              </View>
+              <Pressable accessibilityLabel="One less" onPress={() => bump(id, -1)} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="minus" size={15} color={c.ink} stroke={2.6} /></Pressable>
+              <T heavy size={15} style={{ minWidth: 22, textAlign: 'center' }}>{n}</T>
+              <Pressable accessibilityLabel="One more" onPress={() => bump(id, 1)} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={15} color={c.ink} stroke={2.6} /></Pressable>
+              <Pressable accessibilityLabel={`Remove ${s ? shadeNumber(s.label) : 'colour'}`} onPress={() => bump(id, -n)} hitSlop={6} style={{ width: 30, alignItems: 'center' }}><Icon name="close" size={16} color={c.soft} stroke={2.6} /></Pressable>
+            </View>
+          );
+        })}
+        <Btn label={`Add ${skeins} to basket`} style={{ marginTop: 16 }} busy={cart.busy} onPress={async () => { await addAll(); setShowPicked(false); }} />
+      </Sheet>
 
       <Sheet open={paste !== null} onClose={() => setPaste(null)}>
         <T display size={26}>Paste your chart's shade list</T>

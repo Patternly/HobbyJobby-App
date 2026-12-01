@@ -32,9 +32,11 @@ query Collection($handle: String!, $first: Int!, $after: String, $sortKey: Produ
   }
 }`;
 
-export const COLLECTION_IMAGES = `
-query CollectionImages($q: String!) {
-  collections(first: 10, query: $q) { nodes { handle title image { url altText } } }
+// The Storefront API cannot filter collections by handle, so each collection is asked for by its own
+// alias. Many collections have no picture of their own: the best-selling product's picture stands in.
+export const collectionImages = (handles: string[]) => `
+query CollectionImages {
+${handles.map((h, i) => `  c${i}: collection(handle: ${JSON.stringify(h)}) { handle image { url } products(first: 1, sortKey: BEST_SELLING) { nodes { featuredImage { url } } } }`).join('\n')}
 }`;
 
 // Metafields need the shop's Storefront token (tokenless access is refused), so the thread

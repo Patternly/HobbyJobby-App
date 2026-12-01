@@ -10,7 +10,7 @@ import { Chip, IconBtn, PatternlyCard, ProductCard, Promises, SectionHead, T, sh
 import { useCart } from '../../shopify/cart';
 import { sized } from '../../shopify/img';
 import { menuKind, useMenu } from '../../shopify/menu';
-import { COLLECTION, COLLECTION_IMAGES } from '../../shopify/queries';
+import { COLLECTION, collectionImages } from '../../shopify/queries';
 import { toAppHref } from '../../shopify/routes';
 import type { ProductCard as Card } from '../../shopify/types';
 import { useShop } from '../../shopify/useShop';
@@ -81,10 +81,13 @@ function MenuChips() {
   );
 }
 
+type ColImg = { handle: string; image: { url: string } | null; products: { nodes: { featuredImage: { url: string } | null }[] } } | null;
 function useCollectionImages(handles: string[]) {
-  const { data } = useShop<{ collections: { nodes: { handle: string; title: string; image: { url: string } | null }[] } }>(
-    COLLECTION_IMAGES, { q: handles.map((h) => `handle:${h}`).join(' OR ') });
-  return (h: string) => data?.collections.nodes.find((n) => n.handle === h)?.image?.url;
+  const { data } = useShop<Record<string, ColImg>>(handles.length ? collectionImages(handles) : null);
+  return (h: string) => {
+    const n = Object.values(data ?? {}).find((x) => x?.handle === h);
+    return n?.image?.url ?? n?.products.nodes[0]?.featuredImage?.url;
+  };
 }
 
 function Hero({ title, handles }: { title: string; handles: string[] }) {

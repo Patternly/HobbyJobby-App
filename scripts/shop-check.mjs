@@ -40,13 +40,14 @@ if (th) {
 // Home pictures: collection images for the hero and "Pick a craft" tiles, and whether a sized copy loads
 {
   const handles = (process.env.IMG_HANDLES ?? 'embroidery-threads,crochet-and-knitting-1,needlecrafts-kits,fabric-canvas,hoops-frames,storage-organizers,accessories-1').split(',');
-  const d = await run('COLLECTION_IMAGES', { q: handles.map((h) => `handle:${h}`).join(' OR ') });
+  const q = `query { ${handles.map((h, i) => `c${i}: collection(handle: ${JSON.stringify(h)}) { handle image { url } products(first: 1, sortKey: BEST_SELLING) { nodes { featuredImage { url } } } }`).join(' ')} }`;
+  const d = (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }) }).then((r) => r.json())).data ?? {};
   for (const h of handles) {
-    const n = d?.collections?.nodes?.find((x) => x.handle === h);
-    const u = n?.image?.url;
+    const n = Object.values(d).find((x) => x?.handle === h);
+    const u = n?.image?.url ?? n?.products?.nodes?.[0]?.featuredImage?.url;
     let st = 'no image';
     if (u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'width=600'); st = `image ${r.status} ${r.headers.get('content-type')}`; }
-    console.log(`collection ${h}: ${n ? 'found' : 'NOT FOUND'} · ${st} · ${u ?? ''}`);
+    console.log(`collection ${h}: ${n ? 'found' : 'NOT FOUND'} · ${n?.image ? 'own picture' : 'product picture'} · ${st}`);
   }
   const all = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ collections(first: 250) { nodes { handle title image { url } } } }' }) }).then((r) => r.json());
   console.log('all collections:', (all.data?.collections?.nodes ?? []).map((c) => `${c.handle}${c.image ? '' : '(no img)'}`).join(', ').slice(0, 6000));

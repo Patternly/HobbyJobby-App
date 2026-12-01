@@ -14,12 +14,14 @@ import { useTheme } from '../../theme/theme';
 export default function Basket() {
   const { c } = useTheme();
   const { cart, setQty, busy, error } = useCart();
-  const top = useSafeAreaInsets().top;
+  const { top, bottom } = useSafeAreaInsets();
+  const barTop = Math.max(bottom, 12) + 6 + 68; // top edge of the floating tab bar
+  const gap = 16; // space between the tab bar and the subtotal / checkout block
   const lines = cart?.lines.nodes ?? [];
   const sub = Number(cart?.cost.subtotalAmount.amount ?? 0);
   return (
     <View style={{ flex: 1, backgroundColor: c.page }}>
-      <ScrollView contentContainerStyle={{ paddingTop: top + 12, paddingHorizontal: 18, paddingBottom: 230, gap: 10 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: top + 12, paddingHorizontal: 18, paddingBottom: barTop + gap + 110, gap: 10 }}>
         <T display size={44}>Basket</T>
         <T bold soft>{cart?.totalQuantity ?? 0} {cart?.totalQuantity === 1 ? 'item' : 'items'}</T>
         {lines.length === 0 ? (
@@ -46,7 +48,7 @@ export default function Basket() {
         </>}
       </ScrollView>
       {lines.length > 0 && cart && (
-        <View style={{ position: 'absolute', left: 16, right: 16, bottom: 104, backgroundColor: c.bar, borderWidth: 1, borderColor: c.line, borderRadius: 26, padding: 12, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow(c) }}>
+        <View style={{ position: 'absolute', left: 16, right: 16, bottom: barTop + gap, backgroundColor: c.bar, borderWidth: 1, borderColor: c.line, borderRadius: 26, padding: 12, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow(c) }}>
           <View style={{ flex: 1 }}><T heavy soft size={12}>Subtotal</T><T display size={22}>{money(sub)}</T></View>
           <Btn label="Checkout" icon="right" busy={busy} onPress={() => WebBrowser.openBrowserAsync(cart.checkoutUrl)} />
         </View>
