@@ -37,3 +37,17 @@ if (th) {
   const r = await fetch(`https://app.luca-s.work/api/shopchat/public/settings?shop=${key}`);
   console.log(`\n== chat settings for ${key} → HTTP ${r.status}`, (await r.text()).slice(0, 400));
 }
+// Home pictures: collection images for the hero and "Pick a craft" tiles, and whether a sized copy loads
+{
+  const handles = (process.env.IMG_HANDLES ?? 'embroidery-threads,crochet-and-knitting-1,needlecrafts-kits,fabric-canvas,hoops-frames,storage-organizers,accessories-1').split(',');
+  const d = await run('COLLECTION_IMAGES', { q: handles.map((h) => `handle:${h}`).join(' OR ') });
+  for (const h of handles) {
+    const n = d?.collections?.nodes?.find((x) => x.handle === h);
+    const u = n?.image?.url;
+    let st = 'no image';
+    if (u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'width=600'); st = `image ${r.status} ${r.headers.get('content-type')}`; }
+    console.log(`collection ${h}: ${n ? 'found' : 'NOT FOUND'} · ${st} · ${u ?? ''}`);
+  }
+  const all = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ collections(first: 250) { nodes { handle title image { url } } } }' }) }).then((r) => r.json());
+  console.log('all collections:', (all.data?.collections?.nodes ?? []).map((c) => `${c.handle}${c.image ? '' : '(no img)'}`).join(', ').slice(0, 6000));
+}
