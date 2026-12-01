@@ -1,10 +1,13 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand, showTitle } from '../brands';
 import { money } from '../shopify/client';
+import { sized } from '../shopify/img';
+import { PRODUCT } from '../shopify/queries';
+import { prefetch } from '../shopify/useShop';
 import type { ProductCard as Card } from '../shopify/types';
 import { useTheme } from '../theme/theme';
 import { Icon, emblemFor, type IconName } from './Icon';
@@ -71,14 +74,14 @@ export function priceOf(p: Card) {
 }
 
 /** Square product card on white, whole picture shown (website: hj-card). Sold-out products are never offered in rails. */
-export function ProductCard({ p, width, facts }: { p: Card; width?: number | `${number}%`; facts?: string[] }) {
+export const ProductCard = memo(function ProductCard({ p, width, facts }: { p: Card; width?: number | `${number}%`; facts?: string[] }) {
   const { c } = useTheme();
   const { now, was } = priceOf(p);
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={p.title} onPress={() => router.push(`/product/${p.handle}`)}
+    <Pressable accessibilityRole="link" accessibilityLabel={p.title} onPressIn={() => prefetch(PRODUCT, { handle: p.handle })} onPress={() => router.push(`/product/${p.handle}`)}
       style={({ pressed }) => [{ width: width ?? 156, transform: [{ scale: pressed ? 1.03 : 1 }] }]}>
       <View style={[s.cardImg, { ...shadow(c) }]}>
-        {p.featuredImage ? <Image source={p.featuredImage.url} style={StyleSheet.absoluteFill} contentFit="contain" transition={150} /> : null}
+        {p.featuredImage ? <Image source={sized(p.featuredImage.url, typeof width === 'number' ? width : 200)} style={StyleSheet.absoluteFill} contentFit="contain" transition={150} recyclingKey={p.id} cachePolicy="memory-disk" /> : null}
         {was > 0 && <View style={[s.off, { backgroundColor: c.sale }]}><T heavy size={11} color="#fff">-{Math.round(((was - now) / was) * 100)}%</T></View>}
         {!p.availableForSale && <View style={[s.off, { backgroundColor: c.ink }]}><T heavy size={11} color={c.page}>Sold out</T></View>}
       </View>
@@ -91,7 +94,7 @@ export function ProductCard({ p, width, facts }: { p: Card; width?: number | `${
       {!!facts?.length && <View style={s.facts}>{facts.map((f) => <View key={f} style={[s.fact, { backgroundColor: c.tint }]}><T heavy size={11} color={c.mid}>{f}</T></View>)}</View>}
     </Pressable>
   );
-}
+});
 
 export function FreeBar({ subtotal }: { subtotal: number }) {
   const { c } = useTheme();

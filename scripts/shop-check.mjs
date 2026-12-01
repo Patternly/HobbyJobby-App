@@ -31,3 +31,9 @@ if (th) {
   const html = await r.text();
   console.log(`\n== theme shades for ${th} → HTTP ${r.status}, ${(html.match(/class="hj-shade/g) || []).length} shade tiles`);
 }
+// Chat tab: the hub's public coach chat for this shop
+{
+  const key = process.env.CHAT_SHOP ?? 'hobbyjobby';
+  const r = await fetch(`https://app.luca-s.work/api/shopchat/public/settings?shop=${key}`);
+  console.log(`\n== chat settings for ${key} → HTTP ${r.status}`, (await r.text()).slice(0, 400));
+}

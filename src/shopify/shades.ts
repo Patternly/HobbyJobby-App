@@ -13,7 +13,20 @@ const abs = (u?: string) => (u && u.startsWith('//') ? `https:${u}` : u);
  * website picker uses, so labels and sold-out states always match); then the hub.swatch_group
  * metafield; last, the product's own variants.
  */
-export async function loadShades(p: Product): Promise<Shade[]> {
+const cache = new Map<string, Promise<Shade[]>>();
+
+/** Cached per product for the session; a failed load is forgotten so the next visit tries again. */
+export function loadShades(p: Product): Promise<Shade[]> {
+  let hit = cache.get(p.handle);
+  if (!hit) {
+    hit = readShades(p);
+    cache.set(p.handle, hit);
+    hit.catch(() => cache.delete(p.handle));
+  }
+  return hit;
+}
+
+async function readShades(p: Product): Promise<Shade[]> {
   if (brand.shadeSection) {
     try {
       const res = await fetch(`https://${brand.shopDomain}/products/${p.handle}?section_id=${brand.shadeSection}`);

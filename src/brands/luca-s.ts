@@ -9,6 +9,7 @@ const lucas: Brand = {
   webDomains: ['luca-s.com', 'www.luca-s.com', 'luca-s-quality-for-everyone.myshopify.com'],
   // Public Storefront token (made for apps and web pages, read-only shop data; the same one this repo's index.html uses).
   storefrontToken: process.env.EXPO_PUBLIC_LUCAS_STOREFRONT_TOKEN ?? '73ff98e1efe2b6eb6c78c1cfdc6b5905',
+  chatShop: 'luca-s',
   menuHandle: 'main-menu',
   freeDeliveryAt: 0, // website theme setting ls_free_delivery is 0 (bar hidden); set the amount here when the shop has one
   currency: 'GBP',

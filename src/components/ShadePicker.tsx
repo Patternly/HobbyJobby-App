@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../brands';
 import { money } from '../shopify/client';
 import { useCart } from '../shopify/cart';
+import { sized } from '../shopify/img';
 import { loadShades, shadeNumber } from '../shopify/shades';
 import type { Product, Shade } from '../shopify/types';
 import { useTheme } from '../theme/theme';
@@ -68,7 +69,7 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
   const total = picked.reduce((t, [id, n]) => t + (byId.get(id)?.price ?? 0) * n, 0);
   const minPrice = shades?.length ? Math.min(...shades.map((s) => s.price).filter((p) => p > 0)) : 0;
 
-  const tap = (s: Shade) => s.available && setSel((o) => { const n = { ...o }; if (n[s.variantId]) delete n[s.variantId]; else n[s.variantId] = 1; return n; });
+  const tap = useCallback((s: Shade) => s.available && setSel((o) => { const n = { ...o }; if (n[s.variantId]) delete n[s.variantId]; else n[s.variantId] = 1; return n; }), []);
   const bump = (id: string, d: number) => setSel((o) => { const n = { ...o, [id]: Math.max(0, (o[id] ?? 0) + d) }; if (!n[id]) delete n[id]; return n; });
   const doPaste = () => {
     const want = new Set((paste ?? '').split(/[\s,;]+/).map((x) => x.trim().toUpperCase()).filter(Boolean));
@@ -88,7 +89,19 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
 
   return (
     <View style={{ flex: 1 }}>
-    <ScrollView contentContainerStyle={{ paddingBottom: 220 }}>
+    <FlatList
+      key={cols}
+      data={list}
+      numColumns={cols}
+      keyExtractor={(x) => x.variantId}
+      columnWrapperStyle={{ gap: 8, paddingHorizontal: 18 }}
+      contentContainerStyle={{ gap: 8, paddingBottom: 220 }}
+      initialNumToRender={cols * 6}
+      maxToRenderPerBatch={cols * 4}
+      windowSize={7}
+      removeClippedSubviews
+      extraData={sel}
+      ListHeaderComponent={<>
       {header}
       {err ? <Problem text={err} /> : !shades ? <Loading /> : <>
       <T bold soft size={14.5} style={{ paddingHorizontal: 18, marginTop: 8 }}>
@@ -117,24 +130,12 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
           ))}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 18, marginTop: 14 }}>
-        {list.map((s) => {
-          const n = sel[s.variantId] ?? 0;
-          return (
-            <Pressable key={s.variantId} accessibilityRole="button" accessibilityLabel={`${s.name}${s.available ? '' : ', sold out'}`} onPress={() => tap(s)} style={{ width: tile }}>
-              <View style={{ width: tile, height: tile, borderRadius: 14, overflow: 'hidden', backgroundColor: c.tint, borderWidth: n ? 3 : 0, borderColor: c.ink }}>
-                {(s.tiny || s.image) && <Image source={s.image ?? s.tiny} style={{ width: '100%', height: '100%' }} contentFit="cover" recyclingKey={s.variantId} />}
-                {!s.available && <View style={{ position: 'absolute', left: -4, right: -4, top: '50%', height: 3, backgroundColor: c.ink, transform: [{ rotate: '-45deg' }] }} />}
-                {n > 0 && <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: '#2B2118', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><T heavy size={12} color="#F2B807">{n}</T></View>}
-              </View>
-              <T heavy size={11} color={c.mid} numberOfLines={1} style={{ marginTop: 4 }}>{shadeNumber(s.label)}</T>
-            </Pressable>
-          );
-        })}
-      </View>
-      {!list.length && <T heavy soft style={{ textAlign: 'center', padding: 40 }}>No colour with that number</T>}
+      <View style={{ height: 6 }} />
       </>}
-    </ScrollView>
+      </>}
+      renderItem={({ item, index }) => <Tile s={item} n={sel[item.variantId] ?? 0} size={tile} first={index < cols * 6} onTap={tap} />}
+      ListEmptyComponent={shades && !err ? <T heavy soft style={{ textAlign: 'center', padding: 40 }}>No colour with that number</T> : undefined}
+    />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.bar, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12, gap: 8 }}>
         {picked.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
@@ -142,7 +143,7 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
               const s = byId.get(id);
               return (
                 <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 99, padding: 4, ...shadow(c) }}>
-                  {s?.tiny || s?.image ? <Image source={s.tiny ?? s.image} style={{ width: 28, height: 28, borderRadius: 14 }} /> : null}
+                  {s?.tiny || s?.image ? <Image source={s.tiny ?? sized(s.image, 28)} style={{ width: 28, height: 28, borderRadius: 14 }} cachePolicy="memory-disk" /> : null}
                   <T heavy size={13} style={{ minWidth: 30 }}>{s ? shadeNumber(s.label) : ''}</T>
                   <Pressable accessibilityLabel="One less" onPress={() => bump(id, -1)} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name="minus" size={14} color={c.ink} stroke={2.6} /></Pressable>
                   <T heavy size={13}>{n}</T>
@@ -172,3 +173,24 @@ export function ShadePicker({ product, preselect, header }: { product: Product; 
   );
 }
 
+
+/**
+ * One colour tile. Pictures are asked for at tile size, the first screenful with high priority,
+ * the rest only when they scroll near (the list renders rows as they come), so the wall fills
+ * from the top down instead of all 500 pictures racing at once.
+ */
+const Tile = memo(function Tile({ s, n, size, first, onTap }: { s: Shade; n: number; size: number; first: boolean; onTap: (s: Shade) => void }) {
+  const { c } = useTheme();
+  const src = sized(s.image ?? s.tiny, size);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${s.name}${s.available ? '' : ', sold out'}`} onPress={() => onTap(s)} style={{ width: size }}>
+      <View style={{ width: size, height: size, borderRadius: 14, overflow: 'hidden', backgroundColor: c.tint, borderWidth: n ? 3 : 0, borderColor: c.ink }}>
+        {src && <Image source={src} placeholder={s.tiny && s.image ? s.tiny : undefined} style={{ width: '100%', height: '100%' }} contentFit="cover"
+          recyclingKey={s.variantId} cachePolicy="memory-disk" priority={first ? 'high' : 'normal'} transition={80} />}
+        {!s.available && <View style={{ position: 'absolute', left: -4, right: -4, top: '50%', height: 3, backgroundColor: c.ink, transform: [{ rotate: '-45deg' }] }} />}
+        {n > 0 && <View style={{ position: 'absolute', top: 4, right: 4, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: '#2B2118', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><T heavy size={12} color="#F2B807">{n}</T></View>}
+      </View>
+      <T heavy size={11} color={c.mid} numberOfLines={1} style={{ marginTop: 4 }}>{shadeNumber(s.label)}</T>
+    </Pressable>
+  );
+});

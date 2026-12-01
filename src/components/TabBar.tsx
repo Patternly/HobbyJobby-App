@@ -6,7 +6,9 @@ import { useTheme } from '../theme/theme';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
 
-const ICONS: Record<string, IconName> = { index: 'home', shop: 'grid', threads: 'spool', basket: 'bag', account: 'user' };
+const ICONS: Record<string, IconName> = { index: 'home', account: 'user', basket: 'bag', shop: 'menu', chat: 'chat' };
+/** Pages without a button light up the button they belong to. */
+const OWNER: Record<string, string> = { threads: 'shop' };
 
 /** Floating pill tab bar; the current tab sits on the sun-yellow pill. */
 export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
@@ -15,15 +17,16 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
   const bottom = useSafeAreaInsets().bottom;
   return (
     <View style={[s.bar, { bottom: Math.max(bottom, 12) + 6, backgroundColor: c.bar, borderColor: c.line }]}>
-      {state.routes.map((r, i) => {
-        const on = state.index === i;
+      {state.routes.filter((r) => ICONS[r.name]).map((r) => {
+        const cur = state.routes[state.index]?.name;
+        const on = cur === r.name || OWNER[cur] === r.name;
         const label = (descriptors[r.key].options.title ?? r.name) as string;
         const count = r.name === 'basket' ? cart?.totalQuantity ?? 0 : 0;
         return (
           <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
-            onPress={() => { if (!on) navigateToTab(r.key); }}
+            onPress={() => { if (cur !== r.name) navigateToTab(r.key); }}
             style={[s.tab, on && { backgroundColor: c.accent }]}>
-            <Icon name={ICONS[r.name] ?? 'home'} size={23} color={on ? c.accentInk : c.soft} />
+            <Icon name={ICONS[r.name]} size={23} color={on ? c.accentInk : c.soft} />
             <T heavy size={11} color={on ? c.accentInk : c.soft}>{label}</T>
             {count > 0 && <View style={[s.badge, { backgroundColor: c.sale }]}><T heavy size={11} color="#fff">{count}</T></View>}
           </Pressable>

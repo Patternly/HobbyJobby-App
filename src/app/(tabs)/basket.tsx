@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, FreeBar, Qty, T, shadow } from '../../components/ui';
 import { useCart } from '../../shopify/cart';
+import { sized } from '../../shopify/img';
 import { money } from '../../shopify/client';
 import { useTheme } from '../../theme/theme';
 
@@ -30,7 +31,7 @@ export default function Basket() {
           <FreeBar subtotal={sub} />
           {lines.map((l) => (
             <View key={l.id} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: c.card, borderRadius: 20, padding: 10, ...shadow(c) }}>
-              {l.merchandise.image ? <Image source={l.merchandise.image.url} style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: '#fff' }} contentFit="contain" /> : <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: c.tint }} />}
+              {l.merchandise.image ? <Image source={sized(l.merchandise.image.url, 72)} style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: '#fff' }} contentFit="contain" /> : <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: c.tint }} />}
               <View style={{ flex: 1 }}>
                 <T heavy size={15} numberOfLines={2}>{showTitle(l.merchandise.product)}</T>
                 {l.merchandise.title !== 'Default Title' && <T bold soft size={12.5}>{l.merchandise.title}</T>}

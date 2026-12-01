@@ -8,6 +8,7 @@ import type { HomeSection } from '../../brands/types';
 import { Icon, type IconName } from '../../components/Icon';
 import { Chip, IconBtn, PatternlyCard, ProductCard, Promises, SectionHead, T, shadow } from '../../components/ui';
 import { useCart } from '../../shopify/cart';
+import { sized } from '../../shopify/img';
 import { menuKind, useMenu } from '../../shopify/menu';
 import { COLLECTION, COLLECTION_IMAGES } from '../../shopify/queries';
 import { toAppHref } from '../../shopify/routes';
@@ -101,7 +102,7 @@ function Hero({ title, handles }: { title: string; handles: string[] }) {
         {handles.slice(0, 3).map((h, i) => (
           <Pressable key={h} accessibilityRole="link" onPress={() => router.push(`/collection/${h}`)}
             style={[{ position: 'absolute', borderRadius: i ? 22 : 26, overflow: 'hidden', backgroundColor: c.tint, ...shadow(c) }, box[i]]}>
-            {img(h) && <Image source={img(h)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />}
+            {img(h) && <Image source={sized(img(h), i ? 220 : 360)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} priority="high" cachePolicy="memory-disk" />}
           </Pressable>
         ))}
       </View>
@@ -168,7 +169,7 @@ function Tiles({ title, items }: { title: string; items: { label: string; collec
         {items.map((it) => (
           <Pressable key={it.label} accessibilityRole="link" onPress={() => router.push(`/collection/${it.collection}`)}
             style={{ width: it.wide ? '100%' : '47.5%', height: it.wide ? 190 : 170, borderRadius: 24, overflow: 'hidden', backgroundColor: c.tint, ...shadow(c) }}>
-            {img(it.collection) && <Image source={img(it.collection)} style={StyleSheet.absoluteFill} contentFit="cover" />}
+            {img(it.collection) && <Image source={sized(img(it.collection), it.wide ? 400 : 200)} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />}
             <View style={{ position: 'absolute', left: 10, bottom: 10, backgroundColor: '#FFF8EA', borderRadius: 99, paddingHorizontal: 14, paddingVertical: 7 }}>
               <T display size={it.wide ? 20 : 17} color="#2B2118">{it.label}</T>
             </View>
