@@ -1,11 +1,12 @@
 import { showTitle } from '../../brands';
-import * as WebBrowser from 'expo-web-browser';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, FreeBar, Qty, T, shadow } from '../../components/ui';
 import { useCart } from '../../shopify/cart';
+import { openCheckout, preloadCheckout } from '../../shopify/checkout';
 import { sized } from '../../shopify/img';
 import { money } from '../../shopify/client';
 import { useTheme } from '../../theme/theme';
@@ -13,7 +14,11 @@ import { useTheme } from '../../theme/theme';
 /** Basket = the Shopify cart. Checkout opens Shopify's own checkout (payments, discounts, shipping as on the website). */
 export default function Basket() {
   const { c } = useTheme();
-  const { cart, setQty, busy, error } = useCart();
+  const { cart, setQty, busy, error, ordered, paid } = useCart();
+  const url = cart?.totalQuantity ? cart.checkoutUrl : '';
+  const stamp = `${cart?.totalQuantity ?? 0}|${cart?.cost.subtotalAmount.amount ?? ''}`;
+  // get the checkout ready while the basket is on screen, again after each change
+  useFocusEffect(useCallback(() => { if (url) preloadCheckout(url); }, [url, stamp]));
   const { top, bottom } = useSafeAreaInsets();
   const barTop = Math.max(bottom, 12) + 6 + 68; // top edge of the floating tab bar
   const gap = 16; // space between the tab bar and the subtotal / checkout block
@@ -26,8 +31,9 @@ export default function Basket() {
         <T bold soft>{cart?.totalQuantity ?? 0} {cart?.totalQuantity === 1 ? 'item' : 'items'}</T>
         {lines.length === 0 ? (
           <View style={{ alignItems: 'center', paddingVertical: 50, gap: 10 }}>
-            <T display size={28}>Your basket is empty</T>
-            <Btn label="Start shopping" onPress={() => router.navigate('/shop')} />
+            <T display size={28} style={{ textAlign: 'center' }}>{ordered ? 'Thank you for your order' : 'Your basket is empty'}</T>
+            {ordered && <T bold color={c.mid} style={{ textAlign: 'center' }}>We have emailed your confirmation. You can follow the order under Account.</T>}
+            <Btn label={ordered ? 'Keep shopping' : 'Start shopping'} onPress={() => router.navigate('/shop')} />
           </View>
         ) : <>
           <FreeBar subtotal={sub} />
@@ -50,7 +56,7 @@ export default function Basket() {
       {lines.length > 0 && cart && (
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: barTop + gap, backgroundColor: c.bar, borderWidth: 1, borderColor: c.line, borderRadius: 26, padding: 12, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow(c) }}>
           <View style={{ flex: 1 }}><T heavy soft size={12}>Subtotal</T><T display size={22}>{money(sub)}</T></View>
-          <Btn label="Checkout" icon="right" busy={busy} onPress={() => WebBrowser.openBrowserAsync(cart.checkoutUrl)} />
+          <Btn label="Checkout" icon="right" busy={busy} onPress={() => openCheckout(cart.checkoutUrl, paid)} />
         </View>
       )}
     </View>

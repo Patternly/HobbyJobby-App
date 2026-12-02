@@ -36,10 +36,11 @@ export function isThread(p: Pick<Product, 'productType'>): boolean {
 export function kitFacts(description: string) {
   const grab = (re: RegExp) => description.match(re)?.[1]?.trim();
   return {
-    stitches: grab(/stitches\s*:\s*([\d.,\s]+)/i)?.replace(/[\s,.]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+    stitches: grab(/stitches\s*:\s*(\d+\s*[x×]\s*\d+)/i)?.replace(/\s*[x×]\s*/, ' × ') ?? grab(/stitches\s*:\s*([\d.,\s]+)/i)?.replace(/[\s,.]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ','),
     colours: grab(/colou?rs\s*:\s*(\d+)/i),
-    size: grab(/(?:finished\s+)?size\s*:\s*([^\n;]+?)(?:\.|\n|$)/i),
-    fabric: grab(/fabric\s*:\s*([^\n;,]+)/i),
+    // "Size: 11.81 x 12.19 in or 30 x 31 cm": show the cm size when there is one
+    size: grab(/size\s*:[^;\n]{0,60}?(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*cm)\b/i) ?? grab(/size\s*:\s*(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:in|inch|inches|")?)/i),
+    fabric: grab(/fabric\s*:\s*([^\n;,(]+?\bct\b|[^\n;,(]{1,40})/i)?.replace(/([a-z])(\d)/gi, '$1 $2'),
     skill: Number(grab(/(?:skill|difficulty|level)\s*:\s*(\d)/i) ?? 0) || undefined,
   };
 }

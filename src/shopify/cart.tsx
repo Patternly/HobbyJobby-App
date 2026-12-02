@@ -15,6 +15,10 @@ type CartApi = {
   clearLastAdded: () => void;
   add: (lines: { merchandiseId: string; quantity: number }[], shown: Added) => Promise<void>;
   setQty: (lineId: string, quantity: number) => Promise<void>;
+  /** true right after an order was paid in the in-app checkout, until the next basket change */
+  ordered: boolean;
+  /** the order is paid: Shopify closes that cart, so the app starts a fresh basket */
+  paid: () => void;
 };
 const Ctx = createContext<CartApi | null>(null);
 
@@ -26,6 +30,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [lastAdded, setLastAdded] = useState<Added | null>(null);
+  const [ordered, setOrdered] = useState(false);
+  const paid = useCallback(() => { setCart(null); setOrdered(true); AsyncStorage.removeItem(KEY).catch(() => {}); }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(async (id) => {
@@ -47,6 +53,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       else res = (await shop<{ cartCreate: Res }>(CART_CREATE, { lines })).cartCreate;
       if (res.userErrors?.length) throw new Error(res.userErrors[0].message);
       keep(res.cart);
+      setOrdered(false);
       setLastAdded(shown);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -63,7 +70,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart]);
 
   return (
-    <Ctx.Provider value={{ cart, busy, error, lastAdded, clearLastAdded: () => setLastAdded(null), add, setQty }}>
+    <Ctx.Provider value={{ cart, busy, error, lastAdded, clearLastAdded: () => setLastAdded(null), add, setQty, ordered, paid }}>
       {children}
     </Ctx.Provider>
   );

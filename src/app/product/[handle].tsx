@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand, showTitle } from '../../brands';
 import { Icon } from '../../components/Icon';
 import { ShadePicker } from '../../components/ShadePicker';
-import { Btn, FreeBar, Loading, PatternlyCard, Problem, ProductCard, Promises, Qty, SectionHead, T, shadow } from '../../components/ui';
+import { Btn, FreeBar, Loading, PatternlyCard, Gone, Problem, ProductCard, Promises, Qty, SectionHead, T, shadow } from '../../components/ui';
 import { useCart } from '../../shopify/cart';
 import { sized } from '../../shopify/img';
 import { money } from '../../shopify/client';
@@ -26,7 +26,7 @@ export default function ProductScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: c.page }}>
         <TopButtons />
-        <View style={{ paddingTop: 120 }}>{loading ? <Loading /> : <Problem text={error ?? 'This product is not in the shop any more.'} onRetry={reload} />}</View>
+        <View style={{ paddingTop: 120 }}>{loading ? <Loading /> : error ? <Problem text={error} onRetry={reload} /> : <Gone what="product" />}</View>
       </View>
     );
   }
@@ -126,7 +126,7 @@ function Buyable({ p, layout }: { p: Product; layout: ReturnType<typeof chooseLa
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {[[facts.size, 'Finished size'], [facts.colours, 'Colours'], [facts.stitches, 'Stitches'], [facts.fabric, 'Fabric']].filter(([x]) => x).map(([val, label]) => (
                 <View key={label} style={{ width: '47.5%', backgroundColor: c.card, borderRadius: 20, padding: 14, ...shadow(c) }}>
-                  <T display size={24} numberOfLines={2}>{val}</T><T heavy soft size={13}>{label}</T>
+                  <T display size={String(val).length > 9 ? 18 : 24} numberOfLines={2}>{val}</T><T heavy soft size={13}>{label}</T>
                 </View>
               ))}
             </View>
@@ -144,7 +144,7 @@ function Buyable({ p, layout }: { p: Product; layout: ReturnType<typeof chooseLa
 
           <FreeBar subtotal={sub} />
           <Promises />
-          {showPat && <PatternlyCard title="Open this chart on your phone" />}
+          {showPat && <PatternlyCard title={layout === 'kit' ? 'Open this chart on your phone' : 'Turn a photo into a chart'} />}
           {!!p.description && <Fold title="Description" text={p.description} open />}
           <Fold title="Delivery" link="/policies/shipping-policy" />
           <Fold title="Returns" link="/policies/refund-policy" />

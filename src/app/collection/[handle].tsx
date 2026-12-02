@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { Icon } from '../../components/Icon';
-import { BackBar, Btn, Chip, Loading, Problem, ProductCard, Sheet, T, shadow } from '../../components/ui';
+import { BackBar, Btn, Chip, Gone, Loading, Problem, ProductCard, Sheet, T, shadow } from '../../components/ui';
 import { shop } from '../../shopify/client';
 import { isThread } from '../../shopify/layout';
 import { COLLECTION } from '../../shopify/queries';
@@ -49,6 +49,7 @@ export default function Collection() {
   const [items, setItems] = useState<Card[]>([]);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
+  const [gone, setGone] = useState(false);
   const base = useMemo(() => webFiltersToStorefront(f), [f]);
 
   const load = useCallback(async (after: string | null) => {
@@ -56,9 +57,12 @@ export default function Collection() {
     try {
       const s = SORTS[sort];
       const d = await shop<Data>(COLLECTION, { handle, first: 24, after, sortKey: s.key, reverse: s.reverse, filters: [...base, ...picked.map((x) => JSON.parse(x))] });
-      if (!d.collection) throw new Error('This collection is not in the shop any more.');
+      if (!d.collection) { setGone(true); return; }
       setData(d.collection);
-      setItems((old) => (after ? [...old, ...d.collection!.products.nodes] : d.collection!.products.nodes));
+      // In the shop's own order, show what can be bought first (page by page, so nothing jumps while scrolling).
+      const page = d.collection.products.nodes;
+      const nodes = sort === 0 ? [...page.filter((x) => x.availableForSale), ...page.filter((x) => !x.availableForSale)] : page;
+      setItems((old) => (after ? [...old, ...nodes] : nodes));
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setLoading(false); }
   }, [handle, sort, picked, base]);
 
@@ -68,6 +72,8 @@ export default function Collection() {
   const filters = (data?.products.filters ?? []).filter((x) => x.values.length > 1 && x.type !== 'PRICE_RANGE');
   const chosen = filters.flatMap((x) => x.values.filter((v) => picked.includes(v.input)).map((v) => ({ ...v, group: x.label })));
   const toggle = (input: string) => setPicked((p) => (p.includes(input) ? p.filter((x) => x !== input) : [...p, input]));
+
+  if (gone) return <View style={{ flex: 1, backgroundColor: c.page }}><BackBar /><Gone what="collection" /></View>;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.page }}>
@@ -110,7 +116,7 @@ export default function Collection() {
                 style={{ backgroundColor: c.tint, borderRadius: 22, padding: 14, gap: 6, aspectRatio: 0.78, justifyContent: 'flex-end', ...shadow(c) }}>
                 <Icon name="spool" size={40} color={c.ink} />
                 <T display size={20} style={{ lineHeight: 23 }}>{r.p.vendor} {r.p.productType}</T>
-                <T heavy soft size={13}>{r.count}+ colours · see all</T>
+                <T heavy soft size={13}>See every colour</T>
               </Pressable>
             )}
           </View>
@@ -150,7 +156,7 @@ export default function Collection() {
             })}
           </View>
         ))}
-        {!filters.length && <T soft style={{ marginTop: 12 }}>This collection has no filters set up in Shopify (Search & Discovery app).</T>}
+        {!filters.length && <T soft style={{ marginTop: 12 }}>There are no filters for this collection.</T>}
         <Btn label="Show results" style={{ marginTop: 18 }} onPress={() => setSheet('')} />
       </Sheet>
 

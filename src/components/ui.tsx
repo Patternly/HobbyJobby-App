@@ -88,7 +88,7 @@ export const ProductCard = memo(function ProductCard({ p, width, facts }: { p: C
       <T heavy size={14} numberOfLines={2} style={{ marginTop: 9, lineHeight: 18 }}>{showTitle(p)}</T>
       <T bold soft size={12} numberOfLines={1} style={{ marginTop: 2 }}>{p.vendor}</T>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 3 }}>
-        <T display size={18} color={was ? c.sale : c.ink}>{money(now)}</T>
+        <T display size={18} color={was ? c.sale : c.ink}>{now > 0 ? money(now) : 'Free'}</T>
         {was > 0 && <T bold soft size={13} style={{ textDecorationLine: 'line-through' }}>{money(was)}</T>}
       </View>
       {!!facts?.length && <View style={s.facts}>{facts.map((f) => <View key={f} style={[s.fact, { backgroundColor: c.tint }]}><T heavy size={11} color={c.mid}>{f}</T></View>)}</View>}
@@ -213,6 +213,17 @@ export function Problem({ text, onRetry }: { text: string; onRetry?: () => void 
       <T heavy size={16} style={{ textAlign: 'center' }}>Could not load this right now.</T>
       <T soft size={13} style={{ textAlign: 'center' }}>{text}</T>
       {onRetry && <Btn label="Try again" kind="line" onPress={onRetry} />}
+    </View>
+  );
+}
+
+/** A link to something the shop no longer has: say so and offer the way back, instead of an error. */
+export function Gone({ what }: { what: 'product' | 'collection' }) {
+  return (
+    <View style={{ padding: 28, alignItems: 'center', gap: 12 }}>
+      <T display size={24} style={{ textAlign: 'center' }}>This {what} is no longer in the shop</T>
+      <T soft size={14} style={{ textAlign: 'center' }}>It may have sold out for good or moved.</T>
+      <Btn label="Back to the shop" onPress={() => router.replace('/')} />
     </View>
   );
 }
