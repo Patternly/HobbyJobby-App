@@ -40,7 +40,7 @@ export function kitFacts(description: string) {
     colours: grab(/colou?rs\s*:\s*(\d+)/i),
     // "Size: 11.81 x 12.19 in or 30 x 31 cm": show the cm size when there is one
     size: grab(/size\s*:[^;\n]{0,60}?(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*cm)\b/i) ?? grab(/size\s*:\s*(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:in|inch|inches|")?)/i),
-    fabric: grab(/fabric\s*:\s*([^\n;,(]+?\bct\b|[^\n;,(]{1,40})/i)?.replace(/([a-z])(\d)/gi, '$1 $2'),
+    fabric: grab(/fabric\s*:\s*([^\n;,(\/]+?\bct\b|[^\n;,(\/]{1,40})/i)?.replace(/([a-z])(\d)/gi, '$1 $2'),
     skill: Number(grab(/(?:skill|difficulty|level)\s*:\s*(\d)/i) ?? 0) || undefined,
   };
 }

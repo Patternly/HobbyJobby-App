@@ -17,7 +17,9 @@ export default function Search() {
   const { data, loading, error, reload } = useShop<{ search?: { nodes: Card[] }; products?: { nodes: Card[] } }>(
     byVendor ? PRODUCTS_QUERY : ran ? SEARCH : null,
     byVendor ? { q: `vendor:'${params.vendor}'`, first: 40 } : { q: ran, first: 40 });
-  const list = (data?.search?.nodes ?? data?.products?.nodes ?? []).filter((p) => p && p.id);
+  const found = (data?.search?.nodes ?? data?.products?.nodes ?? []).filter((p) => p && p.id);
+  // a brand page shows what can be bought first; search keeps the shop's own order
+  const list = byVendor ? [...found.filter((p) => p.availableForSale), ...found.filter((p) => !p.availableForSale)] : found;
   return (
     <View style={{ flex: 1, backgroundColor: c.page }}>
       <FlatList data={list} numColumns={2} keyExtractor={(p) => p.id}

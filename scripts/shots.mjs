@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark']) {
   await shot('10-basket', '/basket', {});
   await shot('11-threads', '/threads', {});
   await shot('12-range-dmc', '/threads', { tall: 1400, wait: 2500, act: async () => { await p.getByText('DMC', { exact: false }).first().click(); await p.waitForTimeout(6000); } });
-  await shot('13-range-picked', '/threads', { wait: 2500, act: async () => { await p.getByText('Anchor', { exact: false }).first().click(); await p.waitForTimeout(7000); const t = p.locator('[role=button][aria-label*="Anchor"], [role=button][aria-label*="Stranded"]'); for (let i = 0; i < 4; i++) await t.nth(i).click(); await p.waitForTimeout(600); await p.getByText('See picked colours').click(); } });
+  await shot('13-range-picked', '/product/dmc-stranded-cotton-dmc-ecru?range=1', { wait: 9000, act: async () => { const t = p.locator('[role=button][aria-label*="DMC"], [role=button][aria-label*="Stranded"]'); for (let i = 0; i < 4; i++) await t.nth(i).click(); await p.waitForTimeout(600); await p.getByText('See picked colours').click(); } });
   await shot('14-yarn-product', '/collection/crochet-and-knitting-1', { tall: 2600, wait: 3000, act: async () => { await p.locator('[role=link]').filter({ hasText: '£' }).first().click(); await p.waitForTimeout(3000); } });
   await shot('15-fabric-product', '/collection/fabric-canvas', { tall: 2600, wait: 3000, act: async () => { await p.locator('[role=link]').filter({ hasText: '£' }).first().click(); await p.waitForTimeout(3000); } });
   await shot('16-search', '/search?q=dmc%20310', { tall: 1400 });
