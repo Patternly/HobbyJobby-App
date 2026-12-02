@@ -115,7 +115,16 @@ export default function Collection() {
             )}
           </View>
         )}
-        ListFooterComponent={loading ? <Loading /> : !rows.length && !error ? <T soft style={{ textAlign: 'center', padding: 30 }}>Nothing here with these filters.</T> : undefined}
+        ListFooterComponent={loading ? <Loading /> : !rows.length && !error ? (
+          picked.length || base.length ? <T soft style={{ textAlign: 'center', padding: 30 }}>Nothing here with these filters.</T> : (
+            // a collection with no products is usually a page on the website (conversion chart, free patterns)
+            <View style={{ padding: 24, alignItems: 'center', gap: 12 }}>
+              {!!data?.description && <T bold color={c.mid} style={{ textAlign: 'center', lineHeight: 21 }} numberOfLines={6}>{data.description}</T>}
+              <T soft style={{ textAlign: 'center' }}>There are no products to list here right now.</T>
+              <Btn label="Open this page on the website" kind="ink" onPress={() => router.push(`/web?url=${encodeURIComponent(`/collections/${handle}`)}`)} />
+            </View>
+          )
+        ) : undefined}
       />
 
       <Sheet open={sheet === 'filter'} onClose={() => setSheet('')}>

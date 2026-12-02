@@ -125,10 +125,13 @@ export function Promises() {
   );
 }
 
+// the same address the website's Patternly links use (patternly.app does not answer)
+const PATTERNLY_URL = 'https://patternly.github.io/Patternly/';
+
 /** Burgundy Patternly card with the white rounded X tile (website: .hj-pat). */
 export function PatternlyCard({ title }: { title: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => router.push('/web?url=' + encodeURIComponent('https://patternly.app'))} style={s.pat}>
+    <Pressable accessibilityRole="link" onPress={() => router.push('/web?url=' + encodeURIComponent(PATTERNLY_URL))} style={s.pat}>
       <View style={s.patX}><Icon name="x" color="#8B1A2B" size={30} stroke={3.4} /></View>
       <View style={{ flex: 1 }}>
         <T heavy size={11} color="#FFF8EA" style={{ letterSpacing: 1.6, opacity: 0.85 }}>PATTERNLY APP</T>

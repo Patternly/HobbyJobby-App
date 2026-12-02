@@ -13,7 +13,7 @@ export default function Account() {
   const top = useSafeAreaInsets().top;
   const rows: [IconName, string, () => void][] = [
     ['truck', 'My orders', () => web('/account')],
-    ['help', 'Help Center', () => web('/pages/help-center')],
+    ['help', 'Help Center', () => web(brand.helpPage ?? '/pages/contact')],
     ['doc', 'Blog', () => web('/blogs/cross-stitch-embroidery')],
     ['return', 'Returns', () => web('/policies/refund-policy')],
   ];

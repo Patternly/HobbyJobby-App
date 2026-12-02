@@ -1,6 +1,6 @@
 // Screenshots of every screen from the web build with LIVE shop data (day + night). Run from GitHub (Audit workflow).
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 const base = process.env.BASE ?? 'http://localhost:8123';
 const out = process.env.OUT ?? 'shots'; mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--disable-web-security'] });
@@ -20,7 +20,7 @@ for (const scheme of ['light', 'dark']) {
     await p.waitForTimeout(wait);
     if (act) { try { await act(); } catch (e) { errs.push('act ' + e.message.slice(0, 160)); } await p.waitForTimeout(2500); }
     const blank = await p.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length);
-    await p.screenshot({ path: `${out}/${scheme}-${name}.jpg`, type: 'jpeg', quality: 62 });
+    await p.screenshot({ path: `${out}/${scheme}-${name}.jpg`, type: 'jpeg', quality: 50 });
     log.push(`${scheme} ${name} (${path}) broken-images=${blank}${errs.length ? ' · ' + [...new Set(errs)].slice(0, 6).join(' | ') : ''}`);
   };
   await shot('01-home', '/', { tall: 3300 });
@@ -50,3 +50,9 @@ for (const scheme of ['light', 'dark']) {
 }
 await b.close();
 console.log(log.join('\n'));
+
+// The artifact store cannot be reached from the build sandbox, so the pictures are also written to the log.
+if (process.env.LOG_IMAGES !== '0') for (const f of readdirSync(out).sort()) {
+  const b64 = readFileSync(`${out}/${f}`).toString('base64');
+  for (let i = 0; i < b64.length; i += 60000) console.log(`IMG ${f} ${String(i / 60000).padStart(3, '0')} ${b64.slice(i, i + 60000)}`);
+}

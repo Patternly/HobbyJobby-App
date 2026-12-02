@@ -62,6 +62,8 @@ export type Brand = {
   threadRanges?: { title: string; hint?: string; href: string }[];
   /** colours of the big "New" menu card: [background, title, subtitle]; defaults to HobbyJobby's ink + sun yellow */
   newCard?: { day: [string, string, string]; night: [string, string, string] };
+  /** Help page of the website for the Account tab (HobbyJobby's Help Center lives at /pages/contact) */
+  helpPage?: string;
   /** Shop key on the Luca-S Hub for the Chat tab (the same coach chat as the website bubble) */
   chatShop?: string;
   /** URL of the theme section that lists a colour range (HobbyJobby: ?section_id=hj-shades) */
