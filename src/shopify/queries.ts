@@ -112,5 +112,7 @@ export const CART_CREATE = `mutation CartCreate($lines: [CartLineInput!]) {
   cartCreate(input: { lines: $lines }) { cart { ${CART} } userErrors { message } } }`;
 export const CART_ADD = `mutation CartAdd($id: ID!, $lines: [CartLineInput!]!) {
   cartLinesAdd(cartId: $id, lines: $lines) { cart { ${CART} } userErrors { message } } }`;
+export const CART_IDENTITY = `mutation CartIdentity($id: ID!, $token: String!) {
+  cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: { customerAccessToken: $token }) { cart { checkoutUrl } userErrors { message } } }`;
 export const CART_UPDATE = `mutation CartUpdate($id: ID!, $lines: [CartLineUpdateInput!]!) {
   cartLinesUpdate(cartId: $id, lines: $lines) { cart { ${CART} } userErrors { message } } }`;

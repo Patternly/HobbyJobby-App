@@ -26,6 +26,9 @@ concurrency:
 env:
   APPLE_TEAM_ID: 466D5X6AYU
   EXPO_PUBLIC_BRAND: ${{ inputs.brand }}
+  # public values (not secrets): the shop's numeric id and the Customer Account API client id for sign-in inside the app
+  EXPO_PUBLIC_HOBBYJOBBY_SHOP_ID: ${{ vars.HOBBYJOBBY_SHOP_ID }}
+  EXPO_PUBLIC_HOBBYJOBBY_CUSTOMER_CLIENT_ID: ${{ vars.HOBBYJOBBY_CUSTOMER_CLIENT_ID }}
 jobs:
   build:
     runs-on: ${{ inputs.mac || 'macos-15' }}

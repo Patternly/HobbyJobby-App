@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, FreeBar, Qty, T, shadow } from '../../components/ui';
 import { useCart } from '../../shopify/cart';
 import { openCheckout, preloadCheckout } from '../../shopify/checkout';
+import { shop } from '../../shopify/client';
+import { useCustomer } from '../../shopify/customer';
+import { CART_IDENTITY } from '../../shopify/queries';
 import { sized } from '../../shopify/img';
 import { money } from '../../shopify/client';
 import { useTheme } from '../../theme/theme';
@@ -15,6 +18,17 @@ import { useTheme } from '../../theme/theme';
 export default function Basket() {
   const { c } = useTheme();
   const { cart, setQty, busy, error, ordered, paid } = useCart();
+  const { accessToken } = useCustomer();
+  // Signed in: tie the basket to the customer first, so checkout opens with their details filled in.
+  const checkout = async () => {
+    if (!cart) return;
+    let to = cart.checkoutUrl;
+    try {
+      const token = await accessToken();
+      if (token) to = (await shop<{ cartBuyerIdentityUpdate: { cart: { checkoutUrl: string } | null } }>(CART_IDENTITY, { id: cart.id, token })).cartBuyerIdentityUpdate.cart?.checkoutUrl ?? to;
+    } catch { /* checkout still works signed out */ }
+    openCheckout(to, paid);
+  };
   const url = cart?.totalQuantity ? cart.checkoutUrl : '';
   const stamp = `${cart?.totalQuantity ?? 0}|${cart?.cost.subtotalAmount.amount ?? ''}`;
   // get the checkout ready while the basket is on screen, again after each change
@@ -56,7 +70,7 @@ export default function Basket() {
       {lines.length > 0 && cart && (
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: barTop + gap, backgroundColor: c.bar, borderWidth: 1, borderColor: c.line, borderRadius: 26, padding: 12, paddingLeft: 18, flexDirection: 'row', alignItems: 'center', gap: 12, ...shadow(c) }}>
           <View style={{ flex: 1 }}><T heavy soft size={12}>Subtotal</T><T display size={22}>{money(sub)}</T></View>
-          <Btn label="Checkout" icon="right" busy={busy} onPress={() => openCheckout(cart.checkoutUrl, paid)} />
+          <Btn label="Checkout" icon="right" busy={busy} onPress={checkout} />
         </View>
       )}
     </View>

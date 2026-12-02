@@ -12,10 +12,13 @@ const a = APPS[BRAND] ?? APPS.hobbyjobby;
 // Icons per shop: assets/brands/<brand>/, falling back to assets/.
 const art = (f: string) => (existsSync(`./assets/brands/${BRAND}/${f}`) ? `./assets/brands/${BRAND}/${f}` : `./assets/${f}`);
 
+// Sign-in comes back to the app on shop.<shop id>.app://callback (Shopify's rule for mobile clients).
+const SHOP_ID = process.env[`EXPO_PUBLIC_${BRAND.toUpperCase().replace(/-/g, '')}_SHOP_ID`];
+
 const config: ExpoConfig = {
   name: a.name,
   slug: a.slug,
-  scheme: a.slug,
+  scheme: SHOP_ID ? [a.slug, `shop.${SHOP_ID}.app`] : a.slug,
   version: '1.0',
   orientation: 'portrait',
   icon: art('icon.png'),
@@ -34,7 +37,7 @@ const config: ExpoConfig = {
   },
   web: { favicon: art('favicon.png') },
   plugins: [
-    'expo-router', 'expo-font', 'expo-web-browser', 'expo-image',
+    'expo-router', 'expo-font', 'expo-web-browser', 'expo-image', 'expo-secure-store',
     ['expo-splash-screen', { image: art('splash-icon.png'), imageWidth: 200, resizeMode: 'contain', backgroundColor: a.bg, dark: { backgroundColor: a.darkBg ?? '#0e0e10' } }],
   ],
   experiments: { typedRoutes: false },

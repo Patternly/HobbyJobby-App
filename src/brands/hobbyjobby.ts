@@ -7,6 +7,8 @@ const hobbyjobby: Brand = {
   shopDomain: 'hobbyjobby.co.uk',
   webDomains: ['hobbyjobby.co.uk', 'www.hobbyjobby.co.uk'],
   storefrontToken: process.env.EXPO_PUBLIC_HOBBYJOBBY_STOREFRONT_TOKEN,
+  customerClientId: process.env.EXPO_PUBLIC_HOBBYJOBBY_CUSTOMER_CLIENT_ID,
+  shopId: process.env.EXPO_PUBLIC_HOBBYJOBBY_SHOP_ID,
   chatShop: 'hobbyjobby',
   helpPage: '/pages/contact',
   menuHandle: 'main-menu-2',

@@ -39,6 +39,10 @@ export type Brand = {
   webDomains: string[];
   /** Storefront API public access token. Comes from the build environment, never from the repo. */
   storefrontToken?: string;
+  /** Customer Account API client id (Headless channel, public mobile client) and the shop's numeric id.
+   *  With both set, customers sign in inside the app; without them the Account tab opens the website. */
+  customerClientId?: string;
+  shopId?: string;
   /** Shopify menu shown in the Shop tab; read live, so website menu edits show up in the app */
   menuHandle: string;
   freeDeliveryAt: number; // GBP
