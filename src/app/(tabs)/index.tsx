@@ -54,7 +54,7 @@ function Section({ sec }: { sec: HomeSection }) {
     case 'rail': return <Rail title={sec.title} handle={sec.collection} />;
     case 'promises': return <View style={{ paddingHorizontal: 18, marginTop: 26 }}><Promises /></View>;
     case 'tiles': return <Tiles title={sec.title} items={sec.items} />;
-    case 'patternly': return <View style={{ paddingHorizontal: 18, marginTop: 28 }}><PatternlyCard title={sec.title} /></View>;
+    case 'patternly': return <View style={{ paddingHorizontal: 18, marginTop: 28 }}><PatternlyCard title={sec.title} text="" /></View>;
     case 'brands': return (
       <>
         <SectionHead title={sec.title} />

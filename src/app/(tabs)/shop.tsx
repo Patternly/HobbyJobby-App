@@ -25,7 +25,7 @@ export default function Shop() {
         </Pressable>
       </View>
       <MenuList items={items} bigCards />
-      {brand.showPatternly && <View style={{ marginTop: 6 }}><PatternlyCard title="Stitch wherever you are" /></View>}
+      {brand.showPatternly && <View style={{ marginTop: 6 }}><PatternlyCard /></View>}
     </ScrollView>
   );
 }

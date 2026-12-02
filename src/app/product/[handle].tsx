@@ -144,7 +144,7 @@ function Buyable({ p, layout }: { p: Product; layout: ReturnType<typeof chooseLa
 
           <FreeBar subtotal={sub} />
           <Promises />
-          {showPat && <PatternlyCard title={layout === 'kit' ? 'Open this chart on your phone' : 'Turn a photo into a chart'} />}
+          {showPat && <PatternlyCard />}
           {!!p.description && <Fold title="Description" text={p.description} open />}
           <Fold title="Delivery" link="/policies/shipping-policy" />
           <Fold title="Returns" link="/policies/refund-policy" />

@@ -1,3 +1,4 @@
+import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { memo, type ReactNode } from 'react';
@@ -129,14 +130,23 @@ export function Promises() {
 const PATTERNLY_URL = 'https://patternly.github.io/Patternly/';
 
 /** Burgundy Patternly card with the white rounded X tile (website: .hj-pat). */
-export function PatternlyCard({ title }: { title: string }) {
+/** Patternly banner, the same as the website's (snippet hj-patternly): logo tile, heading, line under it, "See how". */
+export function PatternlyCard({ title = 'Stitch wherever you go', text = 'Your chart on your phone' }: { title?: string; text?: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => router.push('/web?url=' + encodeURIComponent(PATTERNLY_URL))} style={s.pat}>
-      <View style={s.patX}><Icon name="x" color="#8B1A2B" size={30} stroke={3.4} /></View>
-      <View style={{ flex: 1 }}>
-        <T heavy size={11} color="#FFF8EA" style={{ letterSpacing: 1.6, opacity: 0.85 }}>PATTERNLY APP</T>
-        <T display size={21} color="#FFF8EA" style={{ marginTop: 3, lineHeight: 24 }}>{title}</T>
+    <Pressable accessibilityRole="link" accessibilityLabel={`Patternly app. ${title}. See how`} onPress={() => router.push('/web?url=' + encodeURIComponent(PATTERNLY_URL))} style={s.pat}>
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
+        <Defs><Pattern id="patDots" width={14} height={14} patternUnits="userSpaceOnUse"><Circle cx={7} cy={7} r={1.5} fill="#FFF8EA" fillOpacity={0.14} /></Pattern></Defs>
+        <Rect width="100%" height="100%" fill="url(#patDots)" />
+      </Svg>
+      <View style={s.patX}>
+        <Svg width={30} height={30} viewBox="0 0 24 24"><Path d="M5 5l14 14M19 5 5 19" stroke="#8B1A2B" strokeWidth={4.2} strokeLinecap="round" fill="none" /></Svg>
       </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T heavy size={11} color="#FFF8EA" style={{ letterSpacing: 1.2, opacity: 0.8 }}>PATTERNLY APP</T>
+        <T display size={20} color="#FFF8EA" style={{ marginTop: 2, lineHeight: 22 }}>{title}</T>
+        {!!text && <T bold size={13} color="#FFF8EA" style={{ marginTop: 2, opacity: 0.9 }}>{text}</T>}
+      </View>
+      <View style={s.patBtn}><T heavy size={14} color="#2B2118">See how</T></View>
     </Pressable>
   );
 }
@@ -249,8 +259,9 @@ const s = StyleSheet.create({
   free: { borderRadius: 18, padding: 14, gap: 8 },
   bar: { height: 10, borderRadius: 99, overflow: 'hidden' },
   prom: { flex: 1, alignItems: 'center', gap: 6, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 6 },
-  pat: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#8B1A2B', borderRadius: 24, padding: 16 },
-  patX: { width: 56, height: 56, borderRadius: 16, backgroundColor: '#FFF8EA', alignItems: 'center', justifyContent: 'center' },
+  pat: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#8B1A2B', borderRadius: 24, padding: 14, overflow: 'hidden' },
+  patBtn: { backgroundColor: '#F2B807', borderRadius: 99, paddingHorizontal: 14, paddingVertical: 10 },
+  patX: { width: 50, height: 50, borderRadius: 15, backgroundColor: '#FFF8EA', alignItems: 'center', justifyContent: 'center' },
   mc: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 20, padding: 10, paddingRight: 14, marginBottom: 10 },
   sq: { width: 60, height: 60, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingRight: 12 },
