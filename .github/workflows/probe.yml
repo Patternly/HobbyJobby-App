@@ -1,0 +1,20 @@
+# Ad-hoc live checks (the build sandbox cannot reach the shop).
+name: Probe
+on:
+  workflow_dispatch:
+    inputs:
+      probe: { description: 'URLs, one per line', default: '' }
+      gql: { description: 'Storefront queries, separated by ---', default: '' }
+      snip: { description: 'Characters of each page to print', default: '' }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/probe.mjs
+        env:
+          PROBE: ${{ inputs.probe }}
+          GQL: ${{ inputs.gql }}
+          SNIP: ${{ inputs.snip }}
