@@ -13,7 +13,7 @@ const a = APPS[BRAND] ?? APPS.hobbyjobby;
 const art = (f: string) => (existsSync(`./assets/brands/${BRAND}/${f}`) ? `./assets/brands/${BRAND}/${f}` : `./assets/${f}`);
 
 // Sign-in comes back to the app on shop.<shop id>.app://callback (Shopify's rule for mobile clients).
-const SHOP_ID = process.env[`EXPO_PUBLIC_${BRAND.toUpperCase().replace(/-/g, '')}_SHOP_ID`];
+const SHOP_ID = process.env[`EXPO_PUBLIC_${BRAND.toUpperCase().replace(/-/g, '')}_SHOP_ID`] || (BRAND === 'hobbyjobby' ? '60710191338' : undefined);
 
 const config: ExpoConfig = {
   name: a.name,
