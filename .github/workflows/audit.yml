@@ -1,0 +1,32 @@
+# Pre-launch audit: checks every app link against the live shop and takes screenshots of every screen with live data.
+name: Audit
+on:
+  workflow_dispatch:
+    inputs:
+      shots: { description: 'Take screenshots', type: boolean, default: true }
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/link-audit.mjs
+  shots:
+    if: ${{ inputs.shots }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir webout
+        env: { EXPO_PUBLIC_BRAND: hobbyjobby }
+      - run: npm i --no-save playwright serve && npx playwright install --with-deps chromium
+      - run: |
+          npx serve -s webout -l 8123 > /dev/null 2>&1 &
+          sleep 4
+          node scripts/shots.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 5 }
