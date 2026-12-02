@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       shots: { description: 'Take screenshots', type: boolean, default: true }
+      store: { description: 'Store screenshots instead of the audit ones', type: boolean, default: false }
 jobs:
   links:
     runs-on: ubuntu-latest
@@ -26,7 +27,7 @@ jobs:
       - run: |
           npx serve -s webout -l 8123 > /dev/null 2>&1 &
           sleep 4
-          node scripts/shots.mjs
+          node scripts/${{ inputs.store && 'store-shots' || 'shots' }}.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots, retention-days: 5 }
