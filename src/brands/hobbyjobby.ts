@@ -7,7 +7,7 @@ const hobbyjobby: Brand = {
   shopDomain: 'hobbyjobby.co.uk',
   webDomains: ['hobbyjobby.co.uk', 'www.hobbyjobby.co.uk'],
   storefrontToken: process.env.EXPO_PUBLIC_HOBBYJOBBY_STOREFRONT_TOKEN,
-  customerClientId: process.env.EXPO_PUBLIC_HOBBYJOBBY_CUSTOMER_CLIENT_ID || undefined,
+  customerClientId: process.env.EXPO_PUBLIC_HOBBYJOBBY_CUSTOMER_CLIENT_ID || 'a6192486-58f9-44d1-977a-c17257c157ad', // public client id (Headless channel, Customer Account API)
   shopId: process.env.EXPO_PUBLIC_HOBBYJOBBY_SHOP_ID || '60710191338', // public: part of every sign-in address of the shop
   chatShop: 'hobbyjobby',
   helpPage: '/pages/contact',
