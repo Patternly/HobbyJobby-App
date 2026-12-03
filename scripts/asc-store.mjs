@@ -29,7 +29,10 @@ async function api(method, p, body) {
   const json = text ? JSON.parse(text) : {};
   if (!res.ok) {
     const e = new Error((json.errors || []).map((x) => `${x.title}: ${x.detail}${x.source?.pointer ? ` (${x.source.pointer})` : ''}`).join(' | ') || `${res.status}`);
-    e.status = res.status; e.errors = json.errors || []; throw e;
+    e.status = res.status; e.errors = json.errors || [];
+    const assoc = (json.errors || []).flatMap((x) => Object.values(x.meta?.associatedErrors || {}).flat());
+    if (assoc.length) e.message += ' || WHY: ' + assoc.map((a) => `${a.code}: ${a.detail || a.title}`).join(' | ');
+    throw e;
   }
   return json;
 }
@@ -90,7 +93,7 @@ await step('Age rating (4+, nothing to declare)', async () => {
   // says which kind a field is, so a wrong guess is corrected and sent again.
   const attrs = {};
   for (const [k, v] of Object.entries(decl.attributes)) {
-    if (/Override|kidsAgeBand|developerAgeRatingInfoUrl/.test(k)) continue;
+    if (/Override|kidsAgeBand|Url|grac|Classification/i.test(k)) continue; // country-specific ratings stay unset
     attrs[k] = typeof v === 'boolean' ? false : typeof v === 'string' ? (/^(true|false)$/.test(v) ? 'false' : 'NONE') : 'NONE';
   }
   for (let i = 0; i < 4; i++) {
@@ -109,7 +112,11 @@ await step('Content rights', async () => {
 
 // ---- price and countries (only when not set yet, so nothing set by hand is overwritten)
 await step('Price free', async () => {
-  try { const s = await api('GET', `/v1/apps/${app.id}/appPriceSchedule`); if (s.data) return 'already set, left as it is'; } catch (e) { if (e.status !== 404) throw e; }
+  // Apple keeps an empty schedule for new apps, which still counts as "no price"; a schedule with a price is left alone.
+  try {
+    const s = await api('GET', `/v1/apps/${app.id}/appPriceSchedule`);
+    if (s.data) { const m = await api('GET', `/v1/appPriceSchedules/${s.data.id}/manualPrices?limit=1`); if (m.data?.length) return 'already set, left as it is'; }
+  } catch (e) { if (e.status !== 404) throw e; }
   const points = (await api('GET', `/v1/apps/${app.id}/appPricePoints?filter[territory]=GBR&limit=200`)).data;
   const free = points.find((p) => Number(p.attributes.customerPrice) === 0);
   if (!free) throw new Error('No free price point found');
@@ -120,9 +127,26 @@ await step('Price free', async () => {
   return 'Free';
 });
 await step('Countries', async () => {
-  try { const a = await api('GET', `/v1/apps/${app.id}/appAvailabilityV2`); if (a.data) return 'already set, left as it is'; } catch (e) { if (e.status !== 404) throw e; }
+  const skip = new Set(cfg.excludeTerritories || []);
+  let existing = null;
+  try { existing = (await api('GET', `/v1/apps/${app.id}/appAvailabilityV2`)).data; } catch (e) { if (e.status !== 404) throw e; }
+  if (existing) {
+    // Already set: only switch off the countries the file leaves out (e.g. China mainland, which needs a licence).
+    let off = 0, next = `/v2/appAvailabilities/${existing.id}/territoryAvailabilities?limit=200`;
+    while (next) {
+      const r = await api('GET', next.includes('include=') ? next : next + '&include=territory');
+      for (const t of r.data) {
+        const code = t.relationships?.territory?.data?.id ?? Buffer.from(t.id, 'base64').toString().match(/"t":"(\w+)"/)?.[1];
+        const want = !(code && skip.has(code));
+        // "territories": "all" keeps every country not left out switched on, so a country switched off by mistake comes back.
+        if (code && t.attributes.available !== want && (cfg.territories === 'all' || !want)) { await api('PATCH', `/v1/territoryAvailabilities/${t.id}`, { data: { type: 'territoryAvailabilities', id: t.id, attributes: { available: want } } }); off++; }
+      }
+      next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null;
+    }
+    return `already set; changed ${off} (left out: ${[...skip].join(', ') || 'none'})`;
+  }
   let terr = [], next = '/v1/territories?limit=200';
-  while (next) { const r = await api('GET', next); terr.push(...r.data); next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null; }
+  while (next) { const r = await api('GET', next); terr.push(...r.data.filter((t) => !skip.has(t.id))); next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null; }
   await api('POST', '/v2/appAvailabilities', {
     data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { app: { data: { type: 'apps', id: app.id } }, territoryAvailabilities: { data: terr.map((t) => ({ type: 'territoryAvailabilities', id: `\${t-${t.id}}` })) } } },
     included: terr.map((t) => ({ type: 'territoryAvailabilities', id: `\${t-${t.id}}`, attributes: { available: true }, relationships: { territory: { data: { type: 'territories', id: t.id } } } })),
