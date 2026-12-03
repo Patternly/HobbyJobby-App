@@ -47,6 +47,11 @@ export default function Account() {
               </Pressable>
             ))}
           </View>
+          {/* Apple asks every app with accounts to let people start deleting their account from inside the app. */}
+          <Pressable accessibilityRole="link" onPress={() => web(brand.helpPage ?? '/pages/contact')}>
+            <T heavy size={14} style={{ textDecorationLine: 'underline' }}>Delete my account</T>
+            <T bold soft size={13} style={{ marginTop: 2 }}>Opens our contact form. Ask us to delete your account and we will confirm by email.</T>
+          </Pressable>
         </View>
       ) : (
         <View style={{ backgroundColor: c.tint, borderRadius: 24, padding: 18, marginTop: 14, gap: 6 }}>

@@ -1,0 +1,33 @@
+# Fills the App Store page (texts, screenshots, build, price, countries, age rating) from store/<brand>.json
+# with the App Store Connect key the iOS build already uses, and submits for review when "submit" is true.
+# Runs when store/ or this script changes, or by hand from the Actions tab.
+name: App Store page
+on:
+  push:
+    branches: [main, claude/project-thread-m20377]
+    paths: ["store/**", "scripts/asc-store.mjs", ".github/workflows/store.yml"]
+  workflow_dispatch:
+    inputs:
+      brand:
+        description: Which shop
+        type: choice
+        options: [luca-s, hobbyjobby]
+        default: hobbyjobby
+concurrency:
+  group: store-${{ inputs.brand || 'hobbyjobby' }}
+  cancel-in-progress: false
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fill the App Store page
+        env:
+          BRAND: ${{ inputs.brand || 'hobbyjobby' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node scripts/asc-store.mjs

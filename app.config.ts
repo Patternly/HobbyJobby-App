@@ -25,7 +25,7 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   // BUILD_NUMBER is set by the GitHub build (100 + run number), so every upload gets a new number.
   ios: {
-    supportsTablet: true,
+    supportsTablet: false, // phone app; Apple then asks for phone screenshots only
     bundleIdentifier: a.id,
     buildNumber: process.env.BUILD_NUMBER ?? '1',
     infoPlist: { ITSAppUsesNonExemptEncryption: false },

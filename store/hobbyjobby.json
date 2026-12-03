@@ -1,0 +1,40 @@
+{
+  "bundleId": "com.hobbyjobby.shop",
+  "version": "1.0",
+  "build": "117",
+  "submit": false,
+  "copyright": "2026 Luca-S LTD",
+  "categories": {
+    "primary": "SHOPPING",
+    "secondary": "LIFESTYLE"
+  },
+  "price": "free",
+  "territories": "all",
+  "contentRights": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
+  "info": {
+    "name": "HobbyJobby",
+    "subtitle": "Cross stitch, yarn and threads",
+    "privacyPolicyUrl": "https://hobbyjobby.co.uk/policies/privacy-policy"
+  },
+  "version_text": {
+    "promotionalText": "Over 2,000 cross stitch kits, stranded cotton in hundreds of colours, yarn and fabric. Free UK delivery over £35.",
+    "keywords": "cross stitch,embroidery,yarn,knitting,crochet,DMC,Anchor,threads,aida,craft,kits,needlework,hoops",
+    "supportUrl": "https://hobbyjobby.co.uk/pages/contact",
+    "marketingUrl": "https://hobbyjobby.co.uk",
+    "description": "HobbyJobby is the UK craft shop for cross stitch, embroidery, knitting and crochet, now on your phone.\n\nShop the whole range\n- Over 2,000 cross stitch kits from Luca-S, Vervaco and more\n- Stranded cotton from DMC, Anchor and Luca-S\n- Yarn from DROPS, Hoooked and Luca-S Yarns\n- Zweigart Aida and needlework fabric, hoops, frames and needles\n\nMade for crafters\n- Pick thread colours from a full colour wall, by number or by colour family, or paste your shade list\n- Fabric calculator: enter your stitch count and see the size you need\n- Kit details at a glance: finished size, stitches, colours and skill level\n- Filter and sort every collection, and search the whole shop\n\nEasy to buy\n- Secure checkout inside the app\n- Free UK delivery over £35, next-day delivery available\n- Sign in to see your orders\n- Chat with the HobbyJobby Coach about products, delivery and orders\n- Day and night look"
+  },
+  "review": {
+    "demoAccountRequired": false,
+    "notes": "This is the shopping app for our own online store, hobbyjobby.co.uk (Luca-S LTD). It sells physical craft goods only: cross stitch kits, threads, yarn, fabric, hoops and frames. Payment is taken through Shopify checkout for physical goods, so in-app purchase does not apply.\n\nSign-in is optional: browsing, basket and checkout all work without an account, so no demo account is needed. Sign-in uses the store's Shopify customer accounts (email one-time code). Signed-in customers can request account deletion from Account > Delete my account.\n\nThe Chat tab is customer support chat with our own shop team and assistant."
+  },
+  "screenshots": {
+    "APP_IPHONE_67": [
+      "hobbyjobby-1-home.jpg",
+      "hobbyjobby-2-kit.jpg",
+      "hobbyjobby-3-colours.jpg",
+      "hobbyjobby-4-yarn.jpg",
+      "hobbyjobby-5-basket.jpg",
+      "hobbyjobby-6-chat.jpg"
+    ]
+  }
+}
