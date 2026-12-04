@@ -2,7 +2,7 @@
   "bundleId": "com.hobbyjobby.shop",
   "version": "1.0",
   "build": "118",
-  "submit": true,
+  "submit": false,
   "copyright": "2026 Luca-S LTD",
   "categories": {
     "primary": "SHOPPING",
@@ -25,7 +25,7 @@
   },
   "review": {
     "demoAccountRequired": false,
-    "notes": "This is the shopping app for our own online store, hobbyjobby.co.uk (Luca-S LTD). It sells physical craft goods only: cross stitch kits, threads, yarn, fabric, hoops and frames. Payment is taken through Shopify checkout for physical goods, so in-app purchase does not apply.\n\nSign-in is optional: browsing, basket and checkout all work without an account, so no demo account is needed. Sign-in uses the store's Shopify customer accounts (email one-time code). Signed-in customers can request account deletion from Account > Delete my account.\n\nThe Chat tab is customer support chat with our own shop team and assistant."
+    "notes": "PURPOSE AND AUDIENCE\nHobbyJobby is the shopping app of our own online craft store, hobbyjobby.co.uk (Luca-S LTD, United Kingdom). It is for hobby crafters who do cross stitch, embroidery, knitting and crochet. It lets them browse and buy the store's physical products (kits, threads, yarn, fabric, hoops and frames) on a phone, with tools the website does not have in this form: a thread colour wall for picking many shades at once and a fabric size calculator.\n\nHOW TO USE IT (no login needed)\n1. Open the app. Home shows new products and crafts. The Menu tab holds the full store menu.\n2. Open any product, choose a colour or size, tap Add to basket.\n3. Basket tab, then Checkout: Shopify checkout opens inside the app. Physical goods only, so in-app purchase does not apply.\n4. Account tab: Sign in is optional. It uses the store's Shopify customer account: enter any email address and type the 6-digit code Shopify emails to it. No password and no demo account is needed. Signed in, the tab shows the customer's orders and a Delete my account link (opens our contact form; we delete the account and confirm by email).\n5. Chat tab: customer support chat with our shop team.\n\nEXTERNAL SERVICES\nShopify (product catalogue, basket, customer accounts, checkout and payment processing through Shopify Payments). Our own customer service system (Luca-S Hub) for the support chat, where an automated assistant gives first answers and our staff follow up. Product images come from Shopify's CDN. No advertising or analytics SDKs.\n\nREGIONS\nThe app works the same in every region. Prices are in GBP and delivery options follow the store's shipping policy.\n\nREGULATED CONTENT\nNone. The app sells craft supplies. We are a retailer of the brands shown, and Luca-S is our own brand."
   },
   "screenshots": {
     "APP_IPHONE_67": [
