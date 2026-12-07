@@ -29,7 +29,7 @@ async function api(method, p, body) {
   const json = text ? JSON.parse(text) : {};
   if (!res.ok) {
     const e = new Error((json.errors || []).map((x) => `${x.title}: ${x.detail}${x.source?.pointer ? ` (${x.source.pointer})` : ''}`).join(' | ') || `${res.status}`);
-    e.status = res.status; e.errors = json.errors || [];
+    e.status = res.status; e.errors = json.errors || []; e.raw = text.slice(0, 3000);
     const assoc = (json.errors || []).flatMap((x) => Object.values(x.meta?.associatedErrors || {}).flat());
     if (assoc.length) e.message += ' || WHY: ' + assoc.map((a) => `${a.code}: ${a.detail || a.title}`).join(' | ');
     throw e;
@@ -213,6 +213,8 @@ if (cfg.submit) {
     // An earlier submission Apple sent back ("unresolved issues") is sent again as it is; a new one is only made when none is open.
     const all = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=20`)).data;
     console.log('      submissions: ' + all.map((x) => `${x.attributes.state} ${x.attributes.submittedDate ?? ''}`).join(' | '));
+    for (const x of all) { try { const it = (await api('GET', `/v1/reviewSubmissions/${x.id}/items?limit=20`)).data; console.log(`      items of ${x.attributes.state}: ` + it.map((i) => `${i.attributes.state}${i.relationships?.appStoreVersion?.data ? ' (version)' : ''}`).join(' | ')); } catch (e) { console.log('      items: ' + e.message); } }
+    try { const v = (await api('GET', `/v1/appStoreVersions/${version.id}?include=build`)); console.log('      version now: ' + JSON.stringify(v.data.attributes) + ' build: ' + JSON.stringify((v.included || []).map((b) => [b.attributes.version, b.attributes.processingState, b.attributes.expired]))); } catch (e) { console.log('      version: ' + e.message); }
     if (all.some((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.state))) return 'already with Apple (waiting for review or in review), nothing sent';
     let sub = all.find((x) => x.attributes.state === 'UNRESOLVED_ISSUES') || all.find((x) => x.attributes.state === 'READY_FOR_REVIEW');
     if (!sub) sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
@@ -223,7 +225,7 @@ if (cfg.submit) {
     // Apple refuses while freshly uploaded pictures are still being processed: wait and try again for up to 15 minutes.
     for (let i = 0; ; i++) {
       try { await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } }); break; }
-      catch (e) { if (i >= 15 || !/POST_PROCESSING|try again later/i.test(e.message)) throw e; console.log('      Apple is still processing the pictures, waiting a minute'); await sleep(60_000); }
+      catch (e) { if (i === 0) console.log('      RAW ' + e.raw); if (i >= 3 || !/POST_PROCESSING|try again later/i.test(e.message)) throw e; console.log('      Apple is still processing the pictures, waiting a minute'); await sleep(60_000); }
     }
     return 'sent to Apple';
   });
