@@ -176,6 +176,9 @@ for (const [kind, files] of Object.entries(cfg.screenshots)) {
     let set = sets.find((s) => s.attributes.screenshotDisplayType === kind);
     if (!set) set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: kind }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } } } })).data;
     const old = (await api('GET', `/v1/appScreenshotSets/${set.id}/appScreenshots`)).data;
+    // Same pictures already there (same order, same content): leave them, so Apple does not process them again.
+    const sums = files.map((f) => createHash('md5').update(readFileSync(path.join('store', 'screenshots', f))).digest('hex'));
+    if (old.length === files.length && old.every((o, i) => o.attributes.sourceFileChecksum === sums[i] && o.attributes.assetDeliveryState?.state === 'COMPLETE')) return 'unchanged, left as they are';
     for (const o of old) await api('DELETE', `/v1/appScreenshots/${o.id}`);
     for (const f of files) {
       const file = path.join('store', 'screenshots', f), bytes = readFileSync(file);
@@ -217,7 +220,11 @@ if (cfg.submit) {
       try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }); }
       catch (e) { if (!/already/i.test(e.message)) throw e; }
     }
-    await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+    // Apple refuses while freshly uploaded pictures are still being processed: wait and try again for up to 15 minutes.
+    for (let i = 0; ; i++) {
+      try { await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } }); break; }
+      catch (e) { if (i >= 15 || !/POST_PROCESSING|try again later/i.test(e.message)) throw e; console.log('      Apple is still processing the pictures, waiting a minute'); await sleep(60_000); }
+    }
     return 'sent to Apple';
   });
 }
