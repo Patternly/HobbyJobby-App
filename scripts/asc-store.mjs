@@ -207,10 +207,16 @@ await step('Review notes', async () => {
 // ---- submit
 if (cfg.submit) {
   await step('Submit for review', async () => {
-    const open = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[state]=READY_FOR_REVIEW&limit=5`)).data;
-    const sub = open[0] || (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
-    try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }); }
-    catch (e) { if (!/already/i.test(e.message)) throw e; }
+    // An earlier submission Apple sent back ("unresolved issues") is sent again as it is; a new one is only made when none is open.
+    const all = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=20`)).data;
+    console.log('      submissions: ' + all.map((x) => `${x.attributes.state} ${x.attributes.submittedDate ?? ''}`).join(' | '));
+    if (all.some((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.state))) return 'already with Apple (waiting for review or in review), nothing sent';
+    let sub = all.find((x) => x.attributes.state === 'UNRESOLVED_ISSUES') || all.find((x) => x.attributes.state === 'READY_FOR_REVIEW');
+    if (!sub) sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+    if (sub.attributes.state !== 'UNRESOLVED_ISSUES') {
+      try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }); }
+      catch (e) { if (!/already/i.test(e.message)) throw e; }
+    }
     await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
     return 'sent to Apple';
   });

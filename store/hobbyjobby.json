@@ -2,7 +2,7 @@
   "bundleId": "com.hobbyjobby.shop",
   "version": "1.0",
   "build": "118",
-  "submit": false,
+  "submit": true,
   "copyright": "2026 Luca-S LTD",
   "categories": {
     "primary": "SHOPPING",
