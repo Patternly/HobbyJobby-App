@@ -222,12 +222,38 @@ if (cfg.submit) {
       try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }); }
       catch (e) { if (!/already/i.test(e.message)) throw e; }
     }
-    // Apple refuses while freshly uploaded pictures are still being processed: wait and try again for up to 15 minutes.
-    for (let i = 0; ; i++) {
-      try { await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } }); break; }
-      catch (e) { if (i === 0) console.log('      RAW ' + e.raw); if (i >= 3 || !/POST_PROCESSING|try again later/i.test(e.message)) throw e; console.log('      Apple is still processing the pictures, waiting a minute'); await sleep(60_000); }
+    const submit = async (id) => {
+      // Apple refuses while freshly uploaded pictures are still being processed: wait and try again a few minutes.
+      for (let i = 0; ; i++) {
+        try { await api('PATCH', `/v1/reviewSubmissions/${id}`, { data: { type: 'reviewSubmissions', id, attributes: { submitted: true } } }); return; }
+        catch (e) { if (i === 0) console.log('      RAW ' + String(e.raw).replace(/\s+/g, ' ')); if (i >= 2 || !/POST_PROCESSING|try again later/i.test(e.message)) throw e; console.log('      Apple says try again later, waiting a minute'); await sleep(60_000); }
+      }
+    };
+    const addVersion = async (id) => {
+      try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }); }
+      catch (e) { if (!/already/i.test(e.message)) throw e; }
+    };
+    if (sub.attributes.state !== 'UNRESOLVED_ISSUES') { await submit(sub.id); return 'sent to Apple'; }
+    // Sent back by Apple: first mark the rejected item as resolved and send the same submission again.
+    try {
+      const items = (await api('GET', `/v1/reviewSubmissions/${sub.id}/items?limit=20`)).data;
+      for (const it of items) if (it.attributes.state === 'REJECTED') await api('PATCH', `/v1/reviewSubmissionItems/${it.id}`, { data: { type: 'reviewSubmissionItems', id: it.id, attributes: { resolved: true } } });
+      await submit(sub.id);
+      return 'sent to Apple again (same submission, marked resolved)';
+    } catch (e) { console.log('      resolve and resend refused: ' + e.message + ' RAW ' + String(e.raw).replace(/\s+/g, ' ')); }
+    // Otherwise close the old submission and send the version in a new one.
+    await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { canceled: true } } });
+    for (let i = 0; i < 20; i++) {
+      const st = (await api('GET', `/v1/reviewSubmissions/${sub.id}`)).data.attributes.state;
+      console.log('      old submission: ' + st);
+      if (!['CANCELING', 'UNRESOLVED_ISSUES'].includes(st)) break;
+      await sleep(15_000);
     }
-    return 'sent to Apple';
+    const open = (await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`)).data[0];
+    const fresh = open || (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+    await addVersion(fresh.id);
+    await submit(fresh.id);
+    return 'sent to Apple in a new submission';
   });
 }
 
